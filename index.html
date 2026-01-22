@@ -1,0 +1,3030 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>产品比较工具套件</title>
+    <style>
+        /* 全局样式 */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', 'Microsoft YaHei', Arial, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ed 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .tab-container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .tabs {
+            display: flex;
+            background: linear-gradient(90deg, #3498db 0%, #2c3e50 100%);
+            border-bottom: none;
+        }
+        
+        .tab {
+            padding: 18px 25px;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            font-size: 16px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.8);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .tab::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 3px;
+            background: white;
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+        
+        .tab:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .tab.active {
+            color: white;
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .tab.active::after {
+            width: 80%;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 40px;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* 通用容器样式 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eaeaea;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 32px;
+            font-weight: 700;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 18px;
+            font-weight: 400;
+        }
+        
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .input-section, .result-section {
+            flex: 1;
+            min-width: 300px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .input-section:hover, .result-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .input-section h2, .result-section h2 {
+            color: #3498db;
+            margin-bottom: 20px;
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eaeaea;
+        }
+        
+        .input-section h2::before, .result-section h2::before {
+            content: "•";
+            margin-right: 10px;
+            color: #3498db;
+            font-size: 24px;
+        }
+        
+        /* 表单元素美化 */
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        .material-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .material-input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        .hint {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-top: 5px;
+            font-style: italic;
+        }
+        
+        .examples {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .examples h4 {
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .examples p {
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: #555;
+        }
+        
+        /* 按钮样式 */
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+        
+        #compareBtn, .compare-btn {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+        }
+        
+        #compareBtn:hover, .compare-btn:hover {
+            background: linear-gradient(135deg, #2980b9 0%, #21618c 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        #resetBtn, .reset-btn {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        #resetBtn:hover, .reset-btn:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.3);
+        }
+        
+        /* 结果区域样式 */
+        .result-box {
+            text-align: center;
+            padding: 30px;
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .result-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+        
+        .result-text {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        
+        .result-details {
+            text-align: left;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        /* 尺码分组工具特定样式 */
+        .size-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .size-section h4 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+            border-bottom: 1px solid #eaeaea;
+            padding-bottom: 10px;
+        }
+        
+        /* 面料重量工具特定样式 */
+        .rule-explanation {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .rule-explanation h3 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        
+        .rule-explanation p {
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+        
+        /* 文胸尺码工具特定样式 */
+        .plugin-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .plugin-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .plugin-header h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .plugin-header p {
+            color: #7f8c8d;
+            font-size: 18px;
+        }
+        
+        .size-group {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .size-section {
+            flex: 1;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            border-bottom: 1px solid #eaeaea;
+            padding-bottom: 10px;
+        }
+        
+        .input-container {
+            margin-bottom: 20px;
+        }
+        
+        .dropdown {
+            position: relative;
+        }
+        
+        .dropdown-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .dropdown-input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        .dropdown-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .dropdown-list.show {
+            display: block;
+        }
+        
+        .dropdown-item {
+            padding: 10px 15px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+        
+        .dropdown-item:hover {
+            background: #f0f7ff;
+        }
+        
+        .dropdown-group {
+            font-weight: 600;
+            background: #f8f9fa;
+            color: #2c3e50;
+        }
+        
+        .result-container {
+            display: none;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: 600;
+            margin-top: 20px;
+        }
+        
+        .result-same {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .result-not-same {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .result-wrong {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            .input-section, .result-section {
+                min-width: 100%;
+            }
+            
+            .tabs {
+                flex-wrap: wrap;
+            }
+            
+            .tab {
+                flex: 1;
+                min-width: 120px;
+                text-align: center;
+            }
+            
+            .size-group {
+                flex-direction: column;
+            }
+            
+            .buttons {
+                flex-direction: column;
+            }
+            
+            .tab-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="tab-container">
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('material')">材质比较</button>
+            <button class="tab" onclick="switchTab('size')">尺码分组</button>
+            <button class="tab" onclick="switchTab('weight')">面料重量</button>
+            <button class="tab" onclick="switchTab('bra')">文胸尺码</button>
+            <button class="tab" onclick="switchTab('bra-asian')">亚洲文胸尺码</button>
+        </div>
+        
+        <!-- 材质比较工具 -->
+        <div id="material" class="tab-content active">
+            <div class="container">
+                <header>
+                    <h1>Material Same Product Determination Tool</h1>
+                    <p class="subtitle">Automatically determine if two products are the same based on material composition and rules</p>
+                </header>
+                
+                <div class="content">
+                    <div class="input-section">
+                        <h2>Product Information Input</h2>
+                        
+                        <div class="input-group">
+                            <label for="productType">Product Type:</label>
+                            <select id="productType">
+                                <option value="general">General Product</option>
+                                <option value="denim">Denim Product</option>
+                            </select>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label>Product A Material Information:</label>
+                            <div class="material-row">
+                                <input type="text" class="material-input" id="productA" placeholder="e.g., Polyester28.00% Elastane2.00% Cotton70.00%">
+                            </div>
+                            <div class="hint">支持多种输入格式：英文+百分比、中英混合、中文+百分比、范围格式等</div>
+                            
+                            <div class="examples">
+                                <h4>Input Examples:</h4>
+                                <p>• Polyester28.00% Elastane2.00% Cotton70.00% (英文格式)</p>
+                                <p>• 聚酯纤维(涤纶)Polyester65.00% 棉Cotton35.00% (中英混合)</p>
+                                <p>• 聚酯纤维(涤纶)65.00% 棉35.00% (中文格式)</p>
+                                <p>• 棉31%（含）—50%（含） (范围格式，注意材质和比例之间不要有空格)</p>
+                                <p>• Wool 80% Elastane 10% Polyester 10% (空格分隔)</p>
+                                <p>• 棉30%及以下 (范围格式，注意材质和比例之间不要有空格)</p>
+                                <p>• Nylon 50% Polyester 50% (Nylon和Polyamide视为同一种物质)</p>
+                                <p>• Polyamide 50% Polyester 50% (Nylon和Polyamide视为同一种物质)</p>
+                            </div>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label>Product B Material Information:</label>
+                            <div class="material-row">
+                                <input type="text" class="material-input" id="productB" placeholder="e.g., Polyester30.00% Elastane1.50% Cotton68.50%">
+                            </div>
+                            <div class="hint">支持多种输入格式：英文+百分比、中英混合、中文+百分比、范围格式等</div>
+                        </div>
+                        
+                        <div class="buttons">
+                            <button id="compareBtn">Determine if Same Product</button>
+                            <button id="resetBtn" class="reset-btn">Reset Input</button>
+                        </div>
+                    </div>
+                    
+                    <div class="result-section">
+                        <h2>Determination Result</h2>
+                        <div class="result-box">
+                            <div class="result-icon" id="resultIcon">📊</div>
+                            <div class="result-text" id="resultText">Please enter product material information and click the determination button</div>
+                            <div class="result-details" id="resultDetails"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 尺码分组工具 -->
+        <div id="size" class="tab-content">
+            <div class="container">
+                <header>
+                    <h1>Size Group Comparison Tool</h1>
+                    <p class="subtitle">Compare and group different size formats</p>
+                </header>
+                
+                <datalist id="allSizesList"></datalist>
+                
+                <div class="content">
+                    <div class="input-section">
+                        <h2>Size Input</h2>
+                        
+                        <div class="size-section">
+                            <h4>Left Size Section</h4>
+                            <div class="input-group">
+                                <label for="size1">Left size:</label>
+                                <input type="text" id="size1" list="allSizesList" placeholder="Type or select a size">
+                            </div>
+                            <div class="input-group max-size-group" id="maxSizeLeftGroup">
+                                <label for="maxSizeLeft">Max Size:</label>
+                                <input type="text" id="maxSizeLeft" list="size5List" placeholder="Type or select a size">
+                            </div>
+                        </div>
+                        
+                        <div class="size-section">
+                            <h4>Right Size Section</h4>
+                            <div class="input-group">
+                                <label for="size2">Right size:</label>
+                                <input type="text" id="size2" list="allSizesList" placeholder="Type or select a size">
+                            </div>
+                            <div class="input-group max-size-group" id="maxSizeRightGroup">
+                                <label for="maxSizeRight">Max Size:</label>
+                                <input type="text" id="maxSizeRight" list="size5List" placeholder="Type or select a size">
+                            </div>
+                        </div>
+                        
+                        <div class="buttons">
+                            <button onclick="checkSameGroup()" class="compare-btn">Compare</button>
+                            <button onclick="resetSizeInputs()" class="reset-btn">Reset Input</button>
+                        </div>
+                    </div>
+                    
+                    <div class="result-section">
+                        <h2>Comparison Result</h2>
+                        <div class="result-box">
+                            <div id="result"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 面料重量工具 -->
+        <div id="weight" class="tab-content">
+            <div class="container">
+                <header>
+                    <h1>Tools of Fabric Weight</h1>
+                    <p class="subtitle">Compare fabric weights based on specific rules</p>
+                </header>
+                
+                <div class="content">
+                    <div class="input-section">
+                        <h2>Weight Input</h2>
+                        
+                        <div class="input-group">
+                            <label for="leftWeight">Left fabric weight (g):</label>
+                            <input type="number" id="leftWeight" placeholder="Input fabric weight of left" min="0" step="0.1">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="rightWeight">Right fabric weight (g):</label>
+                            <input type="number" id="rightWeight" placeholder="Input fabric weight of right" min="0" step="0.1">
+                        </div>
+                        
+                        <div class="buttons">
+                            <button id="compareWeightBtn" class="compare-btn">Compare Weight</button>
+                            <button onclick="resetWeightInputs()" class="reset-btn">Reset Input</button>
+                        </div>
+                    </div>
+                    
+                    <div class="result-section">
+                        <h2>Comparison Result</h2>
+                        <div class="result-box">
+                            <div id="weightResult" class="result"></div>
+                        </div>
+                        
+                        <div class="rule-explanation">
+                            <h3>Rules:</h3>
+                            <p><strong>Rule1:</strong> When the weight of the item on the left side is ≤ 200g, compare it according to the weight ratio difference [-5%, +∞).</p>
+                            <p>That is, if the weight of the item on the right side is ≥ the weight of the item on the left side × 0.95, they can be compared; otherwise, they cannot be compared.</p>
+                            <p><strong>Rule2:</strong> When the weight of the item on the left side is > 200g, compare it based on the absolute weight difference [-10g, +∞).</p>
+                            <p>That is, if the weight of the item on the right side is ≥ the weight of the item on the left side - 10, then they can be compared; otherwise, they cannot be compared.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 文胸尺码工具 -->
+        <div id="bra" class="tab-content">
+            <div class="plugin-container">
+                <div class="plugin-header">
+                    <h1>Bra Size Rule</h1>
+                    <p>Bra Size Comparison Plugin</p>
+                </div>
+                
+                <div class="plugin-content">
+                    <div class="size-group">
+                        <div class="size-section">
+                            <div class="section-title">Left Size</div>
+                            
+                            <div class="input-container">
+                                <label for="leftSize">Select Size</label>
+                                <div class="dropdown">
+                                    <input type="text" id="leftSize" class="dropdown-input" placeholder="Select or enter size">
+                                    <div class="dropdown-list" id="leftSizeList"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="input-container hidden" id="leftMaxSizeContainer">
+                                <label for="leftMaxSize">Maximum Size Limit</label>
+                                <div class="dropdown">
+                                    <input type="text" id="leftMaxSize" class="dropdown-input" placeholder="Select or enter max size">
+                                    <div class="dropdown-list" id="leftMaxSizeList"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="size-section">
+                            <div class="section-title">Right Size</div>
+                            
+                            <div class="input-container">
+                                <label for="rightSize">Select Size</label>
+                                <div class="dropdown">
+                                    <input type="text" id="rightSize" class="dropdown-input" placeholder="Select or enter size">
+                                    <div class="dropdown-list" id="rightSizeList"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="input-container hidden" id="rightMaxSizeContainer">
+                                <label for="rightMaxSize">Maximum Size Limit</label>
+                                <div class="dropdown">
+                                    <input type="text" id="rightMaxSize" class="dropdown-input" placeholder="Select or enter max size">
+                                    <div class="dropdown-list" id="rightMaxSizeList"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="buttons">
+                        <button id="compareBraBtn" class="compare-btn">Compare Sizes</button>
+                        <button onclick="resetBraInputs()" class="reset-btn">Reset Input</button>
+                    </div>
+                    
+                    <div id="braResult" class="result-container"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 亚洲文胸尺码工具 -->
+        <div id="bra-asian" class="tab-content">
+            <div class="plugin-container">
+                <div class="plugin-header">
+                    <h1>Bra Size Rule (Asian)</h1>
+                    <p>Asian Bra Size Comparison Plugin</p>
+                </div>
+                
+                <div class="plugin-content">
+                    <div class="size-group">
+                        <div class="size-section">
+                            <div class="section-title">Left Size</div>
+                            
+                            <div class="input-container">
+                                <label for="leftSizeAsian">Select Size</label>
+                                <div class="dropdown">
+                                    <input type="text" id="leftSizeAsian" class="dropdown-input" placeholder="Select or enter size">
+                                    <div class="dropdown-list" id="leftSizeListAsian"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="input-container hidden" id="leftMaxSizeContainerAsian">
+                                <label for="leftMaxSizeAsian">Maximum Size Limit</label>
+                                <div class="dropdown">
+                                    <input type="text" id="leftMaxSizeAsian" class="dropdown-input" placeholder="Select or enter max size">
+                                    <div class="dropdown-list" id="leftMaxSizeListAsian"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="size-section">
+                            <div class="section-title">Right Size</div>
+                            
+                            <div class="input-container">
+                                <label for="rightSizeAsian">Select Size</label>
+                                <div class="dropdown">
+                                    <input type="text" id="rightSizeAsian" class="dropdown-input" placeholder="Select or enter size">
+                                    <div class="dropdown-list" id="rightSizeListAsian"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="input-container hidden" id="rightMaxSizeContainerAsian">
+                                <label for="rightMaxSizeAsian">Maximum Size Limit</label>
+                                <div class="dropdown">
+                                    <input type="text" id="rightMaxSizeAsian" class="dropdown-input" placeholder="Select or enter max size">
+                                    <div class="dropdown-list" id="rightMaxSizeListAsian"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="buttons">
+                        <button id="compareBraAsianBtn" class="compare-btn">Compare Sizes</button>
+                        <button onclick="resetAsianBraInputs()" class="reset-btn">Reset Input</button>
+                    </div>
+                    
+                    <div id="braAsianResult" class="result-container"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript 代码 -->
+    <script>
+        // 标签页切换功能
+        function switchTab(tabName) {
+            // 隐藏所有标签内容
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(tab => tab.classList.remove('active'));
+            
+            // 移除所有标签的激活状态
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // 显示选中的标签内容
+            document.getElementById(tabName).classList.add('active');
+            
+            // 激活选中的标签
+            event.currentTarget.classList.add('active');
+        }
+
+        // ========== 材质比较工具代码 ==========
+        // Material score mapping table
+        const materialScores = {
+            // 6-point materials
+            "Cashmere": 6, "Wool Fleece": 6,
+            "Wool": 6, "Laine": 6, "Fleece": 6, "Merino Wool": 6, "Standard Wool": 6, 
+            "Shearling": 6, "Australian Wool": 6, "Woolen": 6, "Fine Wool": 6, "Sheep Wool": 6,
+            "Camel Wool": 6,
+            "Camel Hair": 6, "Alpaca Wool": 6, "Camel Fur": 6,
+            "Silk": 6, "Mulberry Silk": 6, "Tussah Silk": 6, "Cocoon Silk": 6, "Real Silk": 6, 
+            "Silk Fabric": 6, "Colored Silk": 6,
+            "Mink Down": 6,
+            "Sable Hair": 6, "Mink Fur": 6,
+            "Raccoon Dog Fur": 6, "Raccoon Fur": 6,
+            "Fox Fur": 6,
+            "Rabbit Hair": 6, "Angora Rabbit Hair": 6,
+            
+            // 5-point materials
+            "Bamboo Fiber": 5, "Bamboo": 5, "Botanical Fiber": 5, "Regenerated Fiber": 5, 
+            "Bamboo Pulp Fiber": 5, "Bamboo Pulp": 5,
+            "Linen": 5, "Flax": 5, "Hemp": 5, "Ramie": 5, "Sisal": 5, "Jute": 5,
+            "TENCEL Modal": 5, "TENCEL™ Modal": 5,
+            "TENCEL Lyocell": 5, "TENCEL™ Lyocell": 5,
+            "Modal": 5, "Modal Fiber": 5,
+            "Lyocell": 5, "Tencel": 5, "Lyocell Fiber": 5,
+            "Acetate": 5, "Acetic Acid": 5, "Triacetate": 5, "Diacetate": 5,
+            "Cupro": 5, "Cuprammonium": 5,
+            "Lycra": 5,
+            
+            // 3-point materials
+            "Cotton": 3, "Organic Cotton": 3, "Recycled Cotton": 3, "Colored Cotton": 3, 
+            "Pure Cotton": 3, "Knitting Cotton": 3, "Cotton Textile": 3, "Cotton Yarn": 3, 
+            "Cotton Fabric": 3, "Combed Cotton": 3, "Combed Ringspun Cotton": 3,
+            
+            // 1-point materials
+            "Aramid": 1,
+            "Nylon": 1, "Polyamide": 1, "Polyamide Fiber": 1, "Recycled Polyamide": 1, 
+            "Nylon Fiber": 1,
+            "Viscose": 1, "Rayon": 1, "Viscose Fiber": 1, "Cellulose Materials": 1,
+            "Ice Silk": 1, "Viscose from Bamboo": 1, "Cellulose Fiber": 1,
+            "Acrylic": 1, "Polyacrylonitrile": 1, "Acrylic Fiber": 1, "Polyacrylonitrile Fiber": 1,
+            "Polyurethane Coating": 1,
+            "Polyvinyl Chloride Fiber": 1, "Chlorine": 1,
+            "Polypropylene": 1, "Polypropylene Fibers": 1, "Polypropylene Fiber": 1,
+            "Polyethylene": 1, "Polyethylene Fiber": 1,
+            "Vinylon": 1, "Polyvinyl Formal Fiber": 1,
+            "Polyester": 1, "Polyester Blends": 1, "Recycled Polyester": 1,
+            
+            // Elastane (Spandex)
+            "Elastane": "elastane",
+            "Spandex": "elastane"
+        };
+
+        // 输入内容映射表
+        const inputMapping = {
+            // 弹性纤维相关映射
+            "Elastane": "Spandex",
+            "Spandex": "Spandex", 
+            "elastic": "Spandex",
+            "elastic fiber": "Spandex",
+            "lycra (spandex)": "Spandex",
+            "Elastodiene": "Spandex",
+            "聚氨酯弹性纤维": "Spandex",
+            "氨纶": "Spandex",
+            "弹性纤维": "Spandex",
+            "氨纶（拉架）": "Spandex",
+            "莱卡（氨纶）": "Spandex",
+            "莱卡弹性布料": "Spandex",
+            
+            // 聚酯纤维相关映射
+            "polyester blends": "Polyester",
+            "recycled polyester blends": "Polyester",
+            "polyester blend": "Polyester",
+            "polyester-blend": "Polyester",
+            "blended fabric": "Polyester",
+            "blend": "Polyester",
+            "mixed fabric": "Polyester",
+            "Chemical fiber blends": "Polyester",
+            "Chemical fiber blend": "Polyester",
+            "faux fur": "Polyester",
+            "synthetic Blend": "Polyester",
+            "Stretch Fabric": "Polyester",
+            "Blended": "Polyester",
+            "polyester fiber": "Polyester",
+            "polyester": "Polyester",
+            "recycle polyester": "Polyester",
+            "recycled polyester": "Polyester",
+            "polyethylene terephthalate": "Polyester",
+            "pet": "Polyester",
+            "terylene": "Polyester",
+            "dacron": "Polyester",
+            "polyesterfaser": "Polyester",
+            "no filler": "Polyester",
+            "jersey": "Polyester",
+            "braid": "Polyester",
+            "velour": "Polyester",
+            "suedette": "Polyester",
+            "tweed": "Polyester",
+            "pique": "Polyester",
+            "sequins": "Polyester",
+            "metallized fibres": "Polyester",
+            "pellicle fibre": "Polyester",
+            "jacquard": "Polyester",
+            "lace": "Polyester",
+            "little terry": "Polyester",
+            "denim": "Polyester",
+            "synthesis": "Polyester",
+            "woven fabric": "Polyester",
+            "mesh": "Polyester",
+            "premium quality": "Polyester",
+            "knit": "Polyester",
+            "chiffion": "Polyester",
+            "velvet": "Polyester",
+            "quality fabric": "Polyester",
+            "comfortable fabric": "Polyester",
+            "synthetic-fiber": "Polyester",
+            "woven": "Polyester",
+            "knitting": "Polyester",
+            "sequin": "Polyester",
+            "knitted": "Polyester",
+            "synthetic fiber": "Polyester",
+            "soft fabric": "Polyester",
+            "corduroy": "Polyester",
+            "oxford cloth": "Polyester",
+            "cloth": "Polyester",
+            "flannel": "Polyester",
+            "knitted fabric": "Polyester",
+            "fabric": "Polyester",
+            "knitwear": "Polyester",
+            "mesh fabric": "Polyester",
+            "rib knit": "Polyester",
+            "composite fabric": "Polyester",
+            "satin": "Polyester",
+            "chiffon": "Polyester",
+            "non-woven fabric": "Polyester",
+            "french terry": "Polyester",
+            "micro fiber": "Polyester",
+            "wool-like fabric": "Polyester",
+            "organza": "Polyester",
+            "mesh embroidery": "Polyester",
+            "plush": "Polyester",
+            "Canvas": "Polyester",
+            "non-classification fibers (synthetic)": "Polyester",
+            "non-classification fibers": "Polyester",
+            "Fiber": "Polyester",
+            "Imitation Silk": "Polyester",
+            "Yarn": "Polyester",
+            "Shuangyi": "Polyester",
+            "Guipure Lace": "Polyester",
+            "Crochet": "Polyester",
+            "Glitter": "Polyester",
+            "coral fleece": "Polyester",
+            "Non-woven": "Polyester",
+            "composite fiber": "Polyester",
+            "Coarse Cloth": "Polyester",
+            "Mesh fiber": "Polyester",
+            "Milk Silk": "Polyester",
+            "regenerated fiber": "Polyester",
+            "Metallized Fibers": "Polyester",
+            "Imitation Cashmere": "Polyester",
+            "Artificial Wool": "Polyester",
+            "Faux Plush": "Polyester",
+            "Faux Suede": "Polyester",
+            "PBT": "Polyester",
+            "polybutylene Terephthalate": "Polyester",
+            "Steel wool": "Polyester",
+            "Chenille": "Polyester",
+            "Oxford": "Polyester",
+            "Chemical Fiber": "Polyester",
+            "Sponge": "Polyester",
+            "Flannelette": "Polyester",
+            "Carbon-fiber": "Polyester",
+            "Oxford Textile": "Polyester",
+            "Charcoal Fibre": "Polyester",
+            "Crystal Velvet": "Polyester",
+            "Gauze": "Polyester",
+            "Ribbon": "Polyester",
+            "Dacron Drill": "Polyester",
+            "Polymer Fiber (Polyester)": "Polyester",
+            "Synthetic Fabric": "Polyester",
+            "Polyester Mesh": "Polyester",
+            "crochet fabric": "Polyester",
+            "plush fabric": "Polyester",
+            "Twill Fabric": "Polyester",
+            "Textile Fiber": "Polyester",
+            "Swimsuit fabric": "Polyester",
+            "Textile": "Polyester",
+            "Soft Cloth": "Polyester",
+            "Flocked fabric": "Polyester",
+            "Polyester Oxford Fabric": "Polyester",
+            "Polyester Plush": "Polyester",
+            "Polyester Fleece Fabric": "Polyester",
+            "Multi-material Splicing": "Polyester",
+            "Imitation wool": "Polyester",
+            "paper": "Polyester",
+            "air mesh": "Polyester",
+            "mesh (air mesh)": "Polyester",
+            "flock": "Polyester",
+            "fly woven mesh": "Polyester",
+            "flyknit": "Polyester",
+            "silk satin": "Polyester",
+            "FEIZHI": "Polyester",
+            "Milk Fiber": "Polyester",
+            "Imitation Hemp": "Polyester",
+            "再生涤混纺": "Polyester",
+            "涤混纺": "Polyester",
+            "化纤类混纺": "Polyester",
+            "混纺": "Polyester",
+            "人造毛皮": "Polyester",
+            "人造皮毛": "Polyester",
+            "仿毛皮": "Polyester",
+            "合成混纺": "Polyester",
+            "化纤混纺": "Polyester",
+            "弹力布": "Polyester",
+            "涤纶混纺": "Polyester",
+            "再生涤纶": "Polyester",
+            "再生涤": "Polyester",
+            "聚脂钎维": "Polyester",
+            "聚酯": "Polyester",
+            "织物": "Polyester",
+            "梭织面料": "Polyester",
+            "针织面料": "Polyester",
+            "针织样式": "Polyester",
+            "牛仔布": "Polyester",
+            "毛织": "Polyester",
+            "编织物": "Polyester",
+            "无里衬": "Polyester",
+            "仿牛奶丝": "Polyester",
+            "仿皮草": "Polyester",
+            "金属镀膜纤维": "Polyester",
+            "金银丝": "Polyester",
+            "灯心绒": "Polyester",
+            "布制的": "Polyester",
+            "网纱刺绣": "Polyester",
+            "亮片": "Polyester",
+            "雪尼尔": "Polyester",
+            "仿棉": "Polyester",
+            "灯芯绒": "Polyester",
+            "鸟眼布": "Polyester",
+            "网眼布": "Polyester",
+            "平板布": "Polyester",
+            "网布": "Polyester",
+            "四面弹": "Polyester",
+            "针织": "Polyester",
+            "雪纺": "Polyester",
+            "仿棉拉架": "Polyester",
+            "金属丝布": "Polyester",
+            "网眼": "Polyester",
+            "牛仔": "Polyester",
+            "天鹅绒": "Polyester",
+            "毛呢": "Polyester",
+            "包芯丝": "Polyester",
+            "安迪绒": "Polyester",
+            "空气层": "Polyester",
+            "华夫格": "Polyester",
+            "仿真丝": "Polyester",
+            "tr面料": "Polyester",
+            "化纤": "Polyester",
+            "梭织": "Polyester",
+            "罗纹": "Polyester",
+            "摇粒绒": "Polyester",
+            "包芯纱": "Polyester",
+            "双面绒": "Polyester",
+            "螺纹": "Polyester",
+            "涤纶仿棉": "Polyester",
+            "针眼布": "Polyester",
+            "织锦": "Polyester",
+            "针眼": "Polyester",
+            "毛绒": "Polyester",
+            "加厚法国细罗纹": "Polyester",
+            "纤维": "Polyester",
+            "色丁": "Polyester",
+            "雪黛丽": "Polyester",
+            "健康布": "Polyester",
+            "日本布": "Polyester",
+            "珠地布": "Polyester",
+            "磨毛牛奶丝": "Polyester",
+            "丝光提花": "Polyester",
+            "法兰绒": "Polyester",
+            "坑条": "Polyester",
+            "竹节纱": "Polyester",
+            "涤纶布": "Polyester",
+            "制服呢": "Polyester",
+            "不倒绒": "Polyester",
+            "中弹": "Polyester",
+            "珊瑚绒": "Polyester",
+            "精仿棉": "Polyester",
+            "优质平板布": "Polyester",
+            "金丝绒": "Polyester",
+            "无痕面料": "Polyester",
+            "牛奶丝双面磨毛": "Polyester",
+            "牛奶丝磨毛": "Polyester",
+            "无缝面料": "Polyester",
+            "破卡": "Polyester",
+            "网眼面料": "Polyester",
+            "无纺布": "Polyester",
+            "牛津布": "Polyester",
+            "布艺": "Polyester",
+            "布": "Polyester",
+            "网纱": "Polyester",
+            "牛奶丝": "Polyester",
+            "蕾丝": "Polyester",
+            "麂皮绒": "Polyester",
+            "牛津纺": "Polyester",
+            "丝绸": "Polyester",
+            "仿兔毛": "Polyester",
+            "粗花呢": "Polyester",
+            "高弹": "Polyester",
+            "丝绒": "Polyester",
+            "欧根纱": "Polyester",
+            "精仿羊毛": "Polyester",
+            "长毛绒": "Polyester",
+            "细帆布": "Polyester",
+            "缎面": "Polyester",
+            "雪花绒": "Polyester",
+            "绸缎": "Polyester",
+            "网格布": "Polyester",
+            "兔毛仿皮草": "Polyester",
+            "无弹": "Polyester",
+            "微弹": "Polyester",
+            "绒毛布": "Polyester",
+            "仿呢料": "Polyester",
+            "棉纶": "Polyester",
+            "水溶蕾丝": "Polyester",
+            "钩织": "Polyester",
+            "格利特": "Polyester",
+            "粗花毛呢": "Polyester",
+            "金属感面料": "Polyester",
+            "聚对苯二甲酸乙二醇酯": "Polyester",
+            "仿羊毛面料": "Polyester",
+            "人造毛绒": "Polyester",
+            "复合纤维": "Polyester",
+            "粗布": "Polyester",
+            "再生纤维": "Polyester",
+            "仿羊绒": "Polyester",
+            "人造羊毛": "Polyester",
+            "人造麂皮": "Polyester",
+            "聚对苯二甲酸丁二酯": "Polyester",
+            "丝": "Polyester",
+            "钢丝棉": "Polyester",
+            "帆布": "Polyester",
+            "贝贝绒": "Polyester",
+            "牛津": "Polyester",
+            "絨毛": "Polyester",
+            "化学纤维": "Polyester",
+            "海绵": "Polyester",
+            "微纤维": "Polyester",
+            "聚脂纤维": "Polyester",
+            "绒面": "Polyester",
+            "碳纤维": "Polyester",
+            "绒布": "Polyester",
+            "竹炭纤维": "Polyester",
+            "水晶绒": "Polyester",
+            "纱布": "Polyester",
+            "纱": "Polyester",
+            "缎带": "Polyester",
+            "合成纤维": "Polyester",
+            "涤纶纤维": "Polyester",
+            "涤卡": "Polyester",
+            "聚合纤维（涤纶）": "Polyester",
+            "合成面料": "Polyester",
+            "涤纶网纱": "Polyester",
+            "缎": "Polyester",
+            "钩织面料": "Polyester",
+            "毛绒面料": "Polyester",
+            "斜纹布": "Polyester",
+            "纺织纤维": "Polyester",
+            "仿麂皮绒": "Polyester",
+            "泳衣布": "Polyester",
+            "其它纺织材料": "Polyester",
+            "绒": "Polyester",
+            "软布": "Polyester",
+            "植绒布": "Polyester",
+            "抓绒": "Polyester",
+            "布料": "Polyester",
+            "缎布": "Polyester",
+            "涤纶牛津布": "Polyester",
+            "涤纶毛绒": "Polyester",
+            "涤纶绒布": "Polyester",
+            "仿丝绸": "Polyester",
+            "仿毛": "Polyester",
+            "毛线": "Polyester",
+            "纺织": "Polyester",
+            "绒面布": "Polyester",
+            "布面": "Polyester",
+            "网面": "Polyester",
+            "网布面": "Polyester",
+            "网层布面": "Polyester",
+            "透气网布": "Polyester",
+            "飞织": "Polyester",
+            "混合材质": "Polyester",
+            "毛毡": "Polyester",
+            "聚对苯二甲酸乙醇酯": "Polyester",
+            "牛奶蛋白纤维": "Polyester",
+            "仿丝棉": "Polyester",
+            "仿麻": "Polyester",
+            "多材质拼接": "Polyester",
+            "仿鹿皮绒": "Polyester",
+            "仿貉子毛": "Polyester",
+            "仿獭兔毛": "Polyester",
+            
+            // 维纶相关映射
+            "Vinylon (polyvinyl formal fiber)": "Vinylon",
+            "聚乙烯醇纤维": "Vinylon",
+            "维纶": "Vinylon",
+            "维纶(聚乙烯醇缩甲醛纤维)": "Vinylon",
+            
+            // 聚乙烯相关映射
+            "Polyethylene": "Polyethylene",
+            "Polyethylene Fiber": "Polyethylene",
+            "聚乙烯纤维": "Polyethylene",
+            "聚乙烯": "Polyethylene",
+            "乙纶": "Polyethylene",
+
+           // 聚丙烯相关映射
+            "Polypropylene": "Polypropylene",
+            "Polypropylene Fibers": "Polypropylene",
+            "Polypropylene Fiber": "Polypropylene",
+            "丙纶": "Polypropylene",
+            "聚丙烯纤维": "Polypropylene",
+            "丙纶纤维": "Polypropylene",
+            
+            // 氯纶相关映射
+            "Chlorine": "Chlorine",
+            "含氯纤维（氯纶）": "Chlorine",
+            "氯纶": "Chlorine",
+            
+            // 聚氨酯涂层相关映射
+            "聚氨脂涂层": "Polyurethane Coating",
+            
+            // 腈纶相关映射
+            "Acrylic": "Acrylic",
+            "polyacrylic": "Acrylic",
+            "Acrylic Fiber": "Acrylic",
+            "polyacrylonitrile Fiber": "Acrylic",
+            "聚丙烯腈纤维": "Acrylic",
+            "腈纶": "Acrylic",
+            "德绒": "Acrylic",
+            "丙烯酸纤维": "Acrylic",
+            "丙烯酸": "Acrylic",
+            "晴纶": "Acrylic",
+            "腈纶纤维": "Acrylic",
+            
+            // 粘胶相关映射
+            "Viscose": "Viscose",
+            "rayon": "Viscose",
+            "viscose fiber": "Viscose",
+            "cellulosic materials (regenerated cellulose fibers)": "Viscose",
+            "ice silk": "Viscose",
+            "viscose from bamboo": "Viscose",
+            "LENZING™ Viscose": "Viscose",
+            "Cellulose Fiber": "Viscose",
+            "粘胶纤维（含少量植物纤维）": "Viscose",
+            "粘胶纤维": "Viscose",
+            "粘纤纤维": "Viscose",
+            "粘胶": "Viscose",
+            "人棉": "Viscose",
+            "粘纤": "Viscose",
+            "冰丝": "Viscose",
+            "纤维素纤维": "Viscose",
+            "再生纤维素纤维": "Viscose",
+            "人造棉": "Viscose",
+            "冰丝棉": "Viscose",
+            "人造丝": "Viscose",
+            
+            // 尼龙相关映射
+            "Nylon": "Nylon",
+            "Polyamide": "Nylon",
+            "polyamide fiber": "Nylon",
+            "Recycled Polyamide": "Nylon",
+            "Nylon Fiber": "Nylon",
+            "聚酰胺纤维": "Nylon",
+            "锦纶": "Nylon",
+            "尼龙": "Nylon",
+            "尼龙布": "Nylon",
+            "再生锦纶": "Nylon",
+            "聚酰胺": "Nylon",
+            "锦纶纤维": "Nylon",
+            
+            // 芳纶相关映射
+            "Aramid": "Aramid",
+            "芳纶": "Aramid",
+            
+            // 棉相关映射
+            "Cotton": "Cotton",
+            "organic cotton": "Cotton",
+            "recycled cotton": "Cotton",
+            "pure cotton": "Cotton",
+            "knitting cotton": "Cotton",
+            "cotton textile": "Cotton",
+            "Blue Cheesecloth": "Cotton",
+            "Cotton Yarn": "Cotton",
+            "Cotton Drill": "Cotton",
+            "Schiffy": "Cotton",
+            "Cotton fabric": "Cotton",
+            "Combed Cotton": "Cotton",
+            "combed ringspun cotton": "Cotton",
+            "纯棉（含棉量≥90%的棉）": "Cotton",
+            "有机棉": "Cotton",
+            "再生棉": "Cotton",
+            "彩棉": "Cotton",
+            "全棉": "Cotton",
+            "棉纤维": "Cotton",
+            "綿": "Cotton",
+            "天然彩棉": "Cotton",
+            "长绒棉": "Cotton",
+            "丝光棉": "Cotton",
+            "棉布": "Cotton",
+            "全棉牛仔布": "Cotton",
+            "洗水棉": "Cotton",
+            "针织棉": "Cotton",
+            "蓝粗棉布": "Cotton",
+            "棉纱": "Cotton",
+            "纯棉纱卡": "Cotton",
+            "棉布网眼刺绣": "Cotton",
+            "罗纹棉": "Cotton",
+            "竹节棉": "Cotton",
+            "棉绸": "Cotton",
+            "罗马棉": "Cotton",
+            "珠地棉": "Cotton",
+            "棉质": "Cotton",
+            "精梳棉": "Cotton",
+            "精纺棉": "Cotton",
+            "精梳水洗棉": "Cotton",
+            
+            // 莱卡相关映射
+            "lycra": "Lycra",
+            "莱卡®": "Lycra",
+            "莱卡": "Lycra",
+            
+            // 铜氨纤维相关映射
+            "Cupro": "Cupro",
+            "Cuprammonium": "Cupro",
+            "铜氨纤维": "Cupro",
+            
+            // 醋酸纤维相关映射
+            "Acetate": "Acetate",
+            "Acetic Acid": "Acetate",
+            "醋酸纤维": "Acetate",
+            "醋酯纤维": "Acetate",
+            "三醋酯纤维": "Acetate",
+            "三醋酸": "Acetate",
+            "醋酸面料": "Acetate",
+            "醋纤": "Acetate",
+            "醋酸": "Acetate",
+            
+            // 莱赛尔纤维相关映射
+            "莱赛尔纤维": "Lyocell",
+            "莱赛尔": "Lyocell",
+            "天丝": "Lyocell",
+            "Lyocell": "Lyocell",
+            "Tencel": "Lyocell",
+            "Lyocell Fiber": "Lyocell",
+            
+            // 莫代尔相关映射
+            "莫代尔纤维": "Modal",
+            "莫代尔": "Modal",
+            "Modal": "Modal",
+            "Modal Fiber": "Modal",
+            
+            // 天丝相关映射
+            "天丝™莱赛尔纤维": "TENCEL™ Lyocell",
+            "TENCEL™ Lyocell": "TENCEL™ Lyocell",
+            "天丝™莫代尔": "TENCEL™ Modal",
+            "TENCEL™ Modal": "TENCEL™ Modal",
+            
+            // 麻相关映射
+            "麻": "Linen",
+            "亚麻": "Linen",
+            "苎麻": "Linen",
+            "亚麻布": "Linen",
+            "麻布":"Linen",
+            "剑麻": "Linen",
+            "黄麻": "Linen",
+            "Linen": "Linen",
+            "flax": "Linen",
+            "leinen": "Linen",
+            "Hemp": "Linen",
+            "Ramie": "Linen",
+            "Sisal": "Linen",
+            "Jute": "Linen",
+            
+            // 竹纤维相关映射
+            "竹纤维": "Bamboo Fiber",
+            "再生纤维(竹纤维)": "Bamboo Fiber",
+            "竹浆纤维": "Bamboo Fiber",
+            "竹浆": "Bamboo Fiber",
+            "Bamboo Fiber": "Bamboo Fiber",
+            "bamboo": "Bamboo Fiber",
+            "botanical fiber(bamboo fiber)": "Bamboo Fiber",
+            "Regenerated Fiber (bamboo Fiber)": "Bamboo Fiber",
+            "Bamboo Pulp Fiber": "Bamboo Fiber",
+            "Bamboo Pulp": "Bamboo Fiber",
+            
+            // 兔毛相关映射
+            "安哥拉兔毛": "Rabbit Hair",
+            "兔毛": "Rabbit Hair",
+            "Rabbit Hair": "Rabbit Hair",
+            
+            // 狐狸毛相关映射
+            "狐狸毛": "Fox Fur",
+            "Fox Fur": "Fox Fur",
+            
+            // 貉子毛相关映射
+            "貉子毛": "Raccoon Dog Fur",
+            "Raccoon Dog Fur": "Raccoon Dog Fur",
+            "Raccoon Fur": "Raccoon Dog Fur",
+            
+            // 水貂毛相关映射
+            "水貂毛": "Sable hair",
+            "貂毛": "Sable hair",
+            "Sable hair": "Sable hair",
+            "Mink Fur": "Sable hair",
+            
+            // 貂绒相关映射
+            "貂绒": "Mink Down",
+            "Mink Down": "Mink Down",
+            
+            // 丝绸相关映射
+            "蚕丝": "Silk",
+            "桑蚕丝": "Silk",
+            "柞蚕丝": "Silk",
+            "蓖蚕丝": "Silk",
+            "真丝": "Silk",
+            "桑蚕丝纤维": "Silk",
+            "丝（桑蚕丝等）": "Silk",
+            "绢布": "Silk",
+            "彩色蚕丝": "Silk",
+            "Silk": "Silk",
+            "mulberry silk": "Silk",
+            "Silk (mulberry silk etc.)": "Silk",
+            "Silk Fabric": "Silk",
+            "Tussah Silk": "Silk",
+            "Colored Silk": "Silk",
+            
+            // 羊驼毛/骆驼毛相关映射
+            "羊驼毛": "Camel hair",
+            "骆驼毛": "Camel hair",
+            "Camel hair": "Camel hair",
+            "Alpaca Wool": "Camel hair",
+            "Camel Fur": "Camel hair",
+            
+            // 驼绒相关映射
+            "驼绒": "Camel hair",
+            
+            // 羊毛相关映射
+            "羊毛": "Wool",
+            "纯羊毛": "Wool",
+            "绵羊毛": "Wool",
+            "羊羔毛": "Wool",
+            "澳洲羊毛": "Wool",
+            "美利奴羊毛": "Wool",
+            "澳大利亚羊毛": "Wool",
+            "细羊毛": "Wool",
+            "马海毛": "Wool",
+            "Wool": "Wool",
+            "Laine": "Wool",
+            "fleece": "Wool",
+            "merino wool": "Wool",
+            "wool (merino)": "Wool",
+            "Standard Wool": "Wool",
+            "Shearling": "Wool",
+            "Australian Wool": "Wool",
+            "Woolen": "Wool",
+            "Fine Wool": "Wool",
+            "sheep wool": "Wool",
+            
+            // 羊绒相关映射
+            "羊绒": "Cashmere",
+            "羊羔绒": "Cashmere",
+            "山羊绒": "Cashmere",
+            "绵羊绒": "Cashmere",
+            "羊毛绒": "Cashmere",
+            "Cashmere": "Cashmere",
+            "Wool Fleece": "Cashmere"
+        };
+
+        // Chinese to English material mapping (保持原有映射)
+        const chineseMaterialMapping = {
+            "聚酯纤维": "Polyester",
+            "涤纶": "Polyester",
+            "棉": "Cotton",
+            "羊毛": "Wool",
+            "丝绸": "Silk",
+            "丝": "Silk",
+            "尼龙": "Nylon",
+            "氨纶": "Elastane",
+            "弹性纤维": "Elastane",
+            "莱卡": "Lycra",
+            "亚麻": "Linen",
+            "麻": "Linen",
+            "粘胶": "Viscose",
+            "人造丝": "Rayon",
+            "腈纶": "Acrylic",
+            "莫代尔": "Modal",
+            "天丝": "Tencel",
+            "竹纤维": "Bamboo",
+            "竹": "Bamboo",
+            "醋酸纤维": "Acetate",
+            "铜氨纤维": "Cupro",
+            "丙纶": "Polypropylene",
+            "氯纶": "Polyvinyl Chloride Fiber",
+            "维纶": "Vinylon"
+        };
+
+        // Material abbreviation mapping
+        const materialAbbreviations = {
+            "W": "Wool",
+            "C": "Cotton",
+            "P": "Polyester",
+            "E": "Elastane",
+            "S": "Silk",
+            "N": "Nylon",
+            "A": "Acrylic",
+            "L": "Linen",
+            "V": "Viscose",
+            "M": "Modal",
+            "B": "Bamboo",
+            "R": "Rayon"
+        };
+
+        // 预处理函数 - 将输入内容映射为标准字段
+        function preprocessInput(text) {
+            let processedText = text;
+            
+            // 按长度降序排序，确保长匹配优先
+            const sortedKeys = Object.keys(inputMapping).sort((a, b) => b.length - a.length);
+            
+            for (const key of sortedKeys) {
+                const regex = new RegExp(key, 'gi');
+                processedText = processedText.replace(regex, inputMapping[key]);
+            }
+            
+            return processedText;
+        }
+
+        // Function to normalize material names (保持原有逻辑)
+        function normalizeMaterialName(materialName) {
+            // Handle Spandex/Elastane equivalence
+            if (materialName.toLowerCase() === "spandex") {
+                return "Elastane";
+            }
+            
+            // Handle Nylon/Polyamide equivalence
+            if (materialName.toLowerCase() === "nylon" || materialName.toLowerCase() === "polyamide") {
+                return "Nylon"; // Standardize to Nylon
+            }
+            
+            // If material not in mapping table, default to Polyester
+            if (!materialScores[materialName]) {
+                return "Polyester";
+            }
+            
+            return materialName;
+        }
+
+        // Parse material input text with enhanced support for multiple formats
+        function parseMaterialInput(text, productName) {
+            // 先进行预处理映射
+            const preprocessedText = preprocessInput(text);
+            console.log(`原始输入: ${text}`);
+            console.log(`预处理后: ${preprocessedText}`);
+            
+            const materials = {};
+            let totalPercent = 0;
+            const parsedInfo = {
+                materialCount: 0,
+                materials: [],
+                percentages: [],
+                totalPercent: 0,
+                inputFormat: "unknown",
+                originalText: text,
+                preprocessedText: preprocessedText
+            };
+            
+            // Clean the input text
+            const cleanText = preprocessedText.trim();
+            
+            // Check if input contains Chinese characters mixed with English
+            const hasChinese = /[\u4e00-\u9fff]/.test(cleanText);
+            const hasEnglish = /[a-zA-Z]/.test(cleanText);
+            
+            if (hasChinese && hasEnglish) {
+                parsedInfo.inputFormat = "chinese-english-mixed";
+                parseChineseEnglishMixedFormat(cleanText);
+            } else if (hasChinese && !hasEnglish) {
+                parsedInfo.inputFormat = "chinese-only";
+                parseChineseOnlyFormat(cleanText);
+            } else if (cleanText.includes('—') || cleanText.includes('-') || cleanText.includes('（含）') || cleanText.includes('~')) {
+                parsedInfo.inputFormat = "range-format";
+                parseRangeFormat(cleanText);
+            } else if (/^[A-Za-z]+\d+(?:\.\d+)?%(\s+[A-Za-z]+\d+(?:\.\d+)?%)*$/.test(cleanText)) {
+                parsedInfo.inputFormat = "material-percentage";
+                parseMaterialPercentageFormat(cleanText);
+            } else if (/^[A-Za-z]+\d+([A-Za-z]+\d+)*$/.test(cleanText.replace(/\s+/g, ''))) {
+                parsedInfo.inputFormat = "letter-number";
+                parseLetterNumberFormat(cleanText);
+            } else {
+                parsedInfo.inputFormat = "space-separated";
+                parseSpaceSeparatedFormat(cleanText);
+            }
+            
+            // Helper function to parse Chinese-English mixed format
+            function parseChineseEnglishMixedFormat(text) {
+                const pattern = /([\u4e00-\u9fff]+(?:$[\u4e00-\u9fff]+$)?)([A-Za-z]+)(\d+(?:\.\d+)?%)/g;
+                let match;
+                
+                while ((match = pattern.exec(text)) !== null) {
+                    const chineseName = match[1];
+                    const englishName = match[2];
+                    const percentage = parseFloat(match[3]);
+                    
+                    addMaterial(englishName, percentage);
+                }
+            }
+            
+            // Helper function to parse Chinese-only format
+            function parseChineseOnlyFormat(text) {
+                const pattern = /([\u4e00-\u9fff]+)(\d+(?:\.\d+)?%)/g;
+                let match;
+                
+                while ((match = pattern.exec(text)) !== null) {
+                    const chineseName = match[1];
+                    const percentage = parseFloat(match[2]);
+                    
+                    const englishName = chineseMaterialMapping[chineseName] || "Polyester";
+                    addMaterial(englishName, percentage);
+                }
+            }
+            
+            // Helper function to parse range format
+            function parseRangeFormat(text) {
+                const patterns = [
+                    /([\u4e00-\u9fff]+)(\d+(?:\.\d+)?)%?（含）?[—\-~](\d+(?:\.\d+)?)%?（含）?/,
+                    /([\u4e00-\u9fff]+)(\d+(?:\.\d+)?)%?[—\-~](\d+(?:\.\d+)?)%?/,
+                    /([\u4e00-\u9fff]+)(\d+(?:\.\d+)?)[—\-~](\d+(?:\.\d+)?)%?/
+                ];
+                
+                let materialName = "";
+                let minPercentage = 0;
+                
+                for (const pattern of patterns) {
+                    const match = text.match(pattern);
+                    if (match) {
+                        materialName = match[1];
+                        minPercentage = parseFloat(match[2]);
+                        break;
+                    }
+                }
+                
+                if (!materialName) {
+                    const materialMatch = text.match(/[\u4e00-\u9fff]+/);
+                    if (materialMatch) {
+                        materialName = materialMatch[0];
+                        const rangeMatch = text.match(/(\d+(?:\.\d+)?)[—\-~](\d+(?:\.\d+)?)/);
+                        if (rangeMatch) {
+                            minPercentage = parseFloat(rangeMatch[1]);
+                        }
+                    }
+                }
+                
+                if (materialName) {
+                    const englishName = chineseMaterialMapping[materialName] || "Polyester";
+                    addMaterial(englishName, minPercentage);
+                    
+                    if (minPercentage < 100) {
+                        addMaterial("Polyester", 100 - minPercentage);
+                    }
+                }
+            }
+            
+            // Helper function to parse material+percentage format
+            function parseMaterialPercentageFormat(text) {
+                const matches = text.match(/([A-Za-z]+)(\d+(?:\.\d+)?%)/g);
+                
+                if (matches) {
+                    for (const match of matches) {
+                        const materialMatch = match.match(/([A-Za-z]+)(\d+(?:\.\d+)?)%/);
+                        if (materialMatch) {
+                            const materialName = materialMatch[1];
+                            const percentage = parseFloat(materialMatch[2]);
+                            addMaterial(materialName, percentage);
+                        }
+                    }
+                }
+            }
+            
+            // Helper function to parse letter-number format
+            function parseLetterNumberFormat(text) {
+                const matches = text.match(/([A-Za-z]+)(\d+(?:\.\d+)?)/g);
+                
+                if (matches) {
+                    for (const match of matches) {
+                        const materialMatch = match.match(/([A-Za-z]+)(\d+(?:\.\d+)?)/);
+                        if (materialMatch) {
+                            const abbr = materialMatch[1].toUpperCase();
+                            const percentage = parseFloat(materialMatch[2]);
+                            const materialName = materialAbbreviations[abbr] || abbr;
+                            addMaterial(materialName, percentage);
+                        }
+                    }
+                }
+            }
+            
+            // Helper function to parse space-separated format
+            function parseSpaceSeparatedFormat(text) {
+                const parts = text.split(/\s+/).filter(part => part.trim());
+                let currentMaterial = "";
+                let currentPercentage = 0;
+                
+                for (let i = 0; i < parts.length; i++) {
+                    const part = parts[i];
+                    
+                    if (part.endsWith('%')) {
+                        const percentageMatch = part.match(/^(\d+(?:\.\d+)?)%$/);
+                        if (percentageMatch) {
+                            currentPercentage = parseFloat(percentageMatch[1]);
+                            
+                            if (currentMaterial) {
+                                addMaterial(currentMaterial, currentPercentage);
+                                currentMaterial = "";
+                                currentPercentage = 0;
+                            } else if (i + 1 < parts.length) {
+                                currentMaterial = parts[i + 1];
+                                i++;
+                                addMaterial(currentMaterial, currentPercentage);
+                                currentMaterial = "";
+                                currentPercentage = 0;
+                            }
+                        }
+                    } else if (/^[a-zA-Z]/.test(part)) {
+                        currentMaterial = part;
+                        
+                        if (i + 1 < parts.length && parts[i + 1].endsWith('%')) {
+                            const nextPart = parts[i + 1];
+                            const percentageMatch = nextPart.match(/^(\d+(?:\.\d+)?)%$/);
+                            if (percentageMatch) {
+                                currentPercentage = parseFloat(percentageMatch[1]);
+                                i++;
+                            }
+                        }
+                        
+                        addMaterial(currentMaterial, currentPercentage);
+                        currentMaterial = "";
+                        currentPercentage = 0;
+                    }
+                }
+                
+                if (currentMaterial) {
+                    addMaterial(currentMaterial, currentPercentage);
+                }
+            }
+            
+            // Helper function to add material to the list
+            function addMaterial(materialName, percentage) {
+                const normalizedName = normalizeMaterialName(materialName);
+                
+                if (materials[normalizedName]) {
+                    materials[normalizedName] += percentage;
+                } else {
+                    materials[normalizedName] = percentage;
+                }
+                
+                totalPercent += percentage;
+                
+                if (!parsedInfo.materials.includes(normalizedName)) {
+                    parsedInfo.materials.push(normalizedName);
+                    parsedInfo.percentages.push(percentage);
+                } else {
+                    const index = parsedInfo.materials.indexOf(normalizedName);
+                    parsedInfo.percentages[index] = materials[normalizedName];
+                }
+            }
+            
+            parsedInfo.materialCount = parsedInfo.materials.length;
+            
+            if (totalPercent === 0 && parsedInfo.materialCount > 0) {
+                const equalPercent = 100 / parsedInfo.materialCount;
+                for (let i = 0; i < parsedInfo.materialCount; i++) {
+                    materials[parsedInfo.materials[i]] = equalPercent;
+                    parsedInfo.percentages[i] = equalPercent;
+                }
+                totalPercent = 100;
+            }
+            
+            if (totalPercent < 100) {
+                if (materials["Polyester"]) {
+                    materials["Polyester"] += (100 - totalPercent);
+                    const index = parsedInfo.materials.indexOf("Polyester");
+                    if (index !== -1) {
+                        parsedInfo.percentages[index] = materials["Polyester"];
+                    }
+                } else {
+                    materials["Polyester"] = (100 - totalPercent);
+                    parsedInfo.materials.push("Polyester");
+                    parsedInfo.percentages.push(100 - totalPercent);
+                    parsedInfo.materialCount++;
+                }
+                totalPercent = 100;
+            }
+            
+            parsedInfo.totalPercent = totalPercent;
+            
+            return { materials, parsedInfo };
+        }
+
+        // Determine if products are the same (保持原有逻辑)
+        function isSameProduct(productA, productB, isDenim) {
+            const details = [];
+            
+            const materialsA = Object.keys(productA.materials);
+            const materialsB = Object.keys(productB.materials);
+            
+            materialsA.sort();
+            materialsB.sort();
+            
+            if (JSON.stringify(materialsA) !== JSON.stringify(materialsB)) {
+                details.push("Rule 1: Different material types, different products");
+                return { isSame: false, details };
+            }
+            
+            const highValueMaterialsA = materialsA.filter(m => 
+                materialScores[m] === 5 || materialScores[m] === 6 || materialScores[m] === "elastane");
+            const highValueMaterialsB = materialsB.filter(m => 
+                materialScores[m] === 5 || materialScores[m] === 6 || materialScores[m] === "elastane");
+            
+            highValueMaterialsA.sort();
+            highValueMaterialsB.sort();
+            
+            if (JSON.stringify(highValueMaterialsA) !== JSON.stringify(highValueMaterialsB)) {
+                details.push("Rule 4: Different 5/6-point materials or elastane types, different products");
+                return { isSame: false, details };
+            }
+            
+            const hasMissingA = Object.values(productA.materials).some(percent => isNaN(percent) || percent === null);
+            const hasMissingB = Object.values(productB.materials).some(percent => isNaN(percent) || percent === null);
+            
+            if (hasMissingA || hasMissingB) {
+                details.push("Rule 3: Missing composition percentages, determined as same product");
+                return { isSame: true, details };
+            }
+            
+            let allWithinThreshold = true;
+            
+            for (const material of materialsA) {
+                const percentA = productA.materials[material];
+                const percentB = productB.materials[material];
+                const diff = Math.abs(percentA - percentB);
+                
+                let threshold = 5;
+                if (isDenim && material === "Elastane") {
+                    threshold = 1;
+                } else if (materialScores[material] === 5 || materialScores[material] === 6 || materialScores[material] === "elastane") {
+                    threshold = 5;
+                }
+                
+                if (diff > threshold) {
+                    allWithinThreshold = false;
+                    details.push(`Rule ${materialScores[material] === 5 || materialScores[material] === 6 || materialScores[material] === "elastane" ? "4" : "2"}: ${material} content difference ${diff.toFixed(2)}% > ${threshold}%, different products`);
+                    break;
+                } else {
+                    details.push(`${material} content difference ${diff.toFixed(2)}% ≤ ${threshold}%, meets requirements`);
+                }
+            }
+            
+            if (allWithinThreshold) {
+                details.push("All material content differences within allowed range, determined as same product");
+                return { isSame: true, details };
+            } else {
+                return { isSame: false, details };
+            }
+        }
+
+        // Initialize after page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('compareBtn').addEventListener('click', function() {
+                const isDenim = document.getElementById('productType').value === 'denim';
+                
+                const productAText = document.getElementById('productA').value;
+                const productA = parseMaterialInput(productAText, "A");
+                
+                const productBText = document.getElementById('productB').value;
+                const productB = parseMaterialInput(productBText, "B");
+                
+                const result = isSameProduct(productA, productB, isDenim);
+                
+                const resultText = document.getElementById('resultText');
+                const resultIcon = document.getElementById('resultIcon');
+                const resultDetails = document.getElementById('resultDetails');
+                
+                if (result.isSame) {
+                    resultText.textContent = "Determination Result: Same Product";
+                    resultText.style.color = "#27ae60";
+                    resultIcon.textContent = "✅";
+                } else {
+                    resultText.textContent = "Determination Result: Different Products";
+                    resultText.style.color = "#e74c3c";
+                    resultIcon.textContent = "❌";
+                }
+                
+                // 显示详细规则信息
+                resultDetails.innerHTML = "<strong>Rule Details:</strong><br>" + result.details.join('<br>');
+            });
+            
+            // 材质比较工具重置功能
+            document.getElementById('resetBtn').addEventListener('click', function() {
+                document.getElementById('productA').value = '';
+                document.getElementById('productB').value = '';
+                document.getElementById('productType').value = "general";
+                document.getElementById('resultText').textContent = "Please enter product material information and click the determination button";
+                document.getElementById('resultText').style.color = "#333";
+                document.getElementById('resultIcon').textContent = "📊";
+                document.getElementById('resultDetails').innerHTML = '';
+            });
+        });
+
+// ========== 尺码分组工具代码 ==========
+// Define size groups (all in English)
+const sizeGroups = {
+    size1: ["onesize", "one-size", "S/M", "freesize"],
+    size2: ["asian one size", "asian one-size", "asian S/M"],
+    size3: ["XXS", "XS", "S", "M", "L", "XL", "XXL", "XXXL"],
+    size4: ["Asian XS", "Asian S", "Asian M", "Asian L", "Asian XL", "Asian XXL", "Asian XXXL"],
+    size5: ["0XL", "1XL", "2XL", "3XL", "4XL", "5XL", "6XL", "7XL", "8XL", "9XL"],
+    size6: ["Asian 0XL", "Asian 1XL", "Asian 2XL", "Asian 3XL", "Asian 4XL", "Asian 5XL", "Asian 6XL", "Asian 7XL", "Asian 8XL", "Asian 9XL"],
+    size7: ["petite one-size", "petite one size", "petite XXS", "petite XS", "petite S", "petite M", "petite L"],
+    size8: ["Plus 0XL", "Plus 1XL", "Plus 2XL", "Plus 3XL", "Plus 4XL", "Plus 5XL", "Plus 6XL", "Plus 7XL", "Plus 8XL", "Plus 9XL"]
+};
+
+// Define size5 subgroups for the special rule
+const size5Small = ["0XL", "1XL", "2XL", "3XL", "4XL", "5XL"]; // 1-5XL
+const size5Large = ["6XL", "7XL", "8XL", "9XL"]; // 6XL and above
+
+// Get elements
+const size1Input = document.getElementById("size1");
+const size2Input = document.getElementById("size2");
+const maxSizeLeftInput = document.getElementById("maxSizeLeft");
+const maxSizeRightInput = document.getElementById("maxSizeRight");
+const maxSizeLeftGroup = document.getElementById("maxSizeLeftGroup");
+const maxSizeRightGroup = document.getElementById("maxSizeRightGroup");
+const allSizesList = document.getElementById("allSizesList");
+
+// Create select elements for dropdown selection
+function createSelectElement(originalInput, isMaxSize = false) {
+    const container = document.createElement('div');
+    container.className = 'size-select-container';
+    container.style.position = 'relative';
+    container.style.display = 'inline-block';
+    container.style.width = '100%';
+    
+    // Hide original input but keep it for form submission
+    originalInput.style.display = 'none';
+    
+    // Create select element
+    const select = document.createElement('select');
+    select.className = 'size-select';
+    select.style.width = '100%';
+    select.style.padding = '8px';
+    
+    // Create custom input for free text entry
+    const customInput = document.createElement('input');
+    customInput.type = 'text';
+    customInput.className = 'size-custom-input';
+    customInput.placeholder = '输入自定义尺码...';
+    customInput.style.width = '100%';
+    customInput.style.padding = '8px';
+    customInput.style.display = 'none';
+    customInput.style.border = '1px solid #ccc';
+    
+    // Add options to select
+    const defaultOption = document.createElement('option');
+    defaultOption.value = '';
+    defaultOption.textContent = '选择尺码或自定义输入';
+    defaultOption.disabled = true;
+    defaultOption.selected = true;
+    select.appendChild(defaultOption);
+    
+    // Add custom option
+    const customOption = document.createElement('option');
+    customOption.value = 'custom';
+    customOption.textContent = '自定义输入';
+    select.appendChild(customOption);
+    
+    // Add all available sizes
+    const allSizes = getAllSizes();
+    allSizes.forEach(size => {
+        const option = document.createElement('option');
+        option.value = size;
+        option.textContent = size;
+        select.appendChild(option);
+    });
+    
+    // Event listeners
+    select.addEventListener('change', function() {
+        if (this.value === 'custom') {
+            this.style.display = 'none';
+            customInput.style.display = 'block';
+            customInput.focus();
+        } else if (this.value) {
+            originalInput.value = this.value;
+            validateSizeInput(originalInput, getAllSizes());
+            if (!isMaxSize) toggleMaxSizeVisibility();
+        }
+    });
+    
+    customInput.addEventListener('input', function() {
+        originalInput.value = this.value;
+        validateSizeInput(originalInput, getAllSizes());
+        if (!isMaxSize) toggleMaxSizeVisibility();
+    });
+    
+    customInput.addEventListener('blur', function() {
+        if (!this.value) {
+            this.style.display = 'none';
+            select.style.display = 'block';
+            select.value = '';
+        }
+    });
+    
+    // Sync with original input value
+    if (originalInput.value) {
+        if (allSizes.includes(originalInput.value)) {
+            select.value = originalInput.value;
+        } else {
+            select.value = 'custom';
+            select.style.display = 'none';
+            customInput.style.display = 'block';
+            customInput.value = originalInput.value;
+        }
+    }
+    
+    container.appendChild(select);
+    container.appendChild(customInput);
+    
+    // Insert before original input
+    originalInput.parentNode.insertBefore(container, originalInput);
+    
+    return {
+        select: select,
+        customInput: customInput,
+        container: container
+    };
+}
+
+// Initialize select elements
+let size1Components, size2Components, maxSizeLeftComponents, maxSizeRightComponents;
+
+function initializeSelectElements() {
+    size1Components = createSelectElement(size1Input);
+    size2Components = createSelectElement(size2Input);
+    maxSizeLeftComponents = createSelectElement(maxSizeLeftInput, true);
+    maxSizeRightComponents = createSelectElement(maxSizeRightInput, true);
+}
+
+// Function to populate a datalist with options
+function populateDatalist(datalist, sizes) {
+    datalist.innerHTML = '';
+    sizes.forEach(size => {
+        const option = document.createElement('option');
+        option.value = size;
+        datalist.appendChild(option);
+    });
+}
+
+// Function to get all sizes as a flat array
+function getAllSizes() {
+    return Object.values(sizeGroups).flat();
+}
+
+// Function to find which group a size belongs to
+function findSizeGroup(size) {
+    for (const [group, sizes] of Object.entries(sizeGroups)) {
+        if (sizes.includes(size)) return group;
+    }
+    return null;
+}
+
+// Function to validate input against available sizes
+function validateSizeInput(inputElement, validSizes) {
+    const value = inputElement.value.trim();
+    const correspondingSelect = getCorrespondingSelect(inputElement);
+    
+    if (value) {
+        if (validSizes.includes(value)) {
+            inputElement.style.borderColor = 'green';
+            if (correspondingSelect) {
+                correspondingSelect.style.borderColor = 'green';
+            }
+        } else {
+            inputElement.style.borderColor = 'orange';
+            if (correspondingSelect) {
+                correspondingSelect.style.borderColor = 'orange';
+            }
+        }
+    } else {
+        inputElement.style.borderColor = '';
+        if (correspondingSelect) {
+            correspondingSelect.style.borderColor = '';
+        }
+    }
+}
+
+// Helper function to get corresponding select element
+function getCorrespondingSelect(inputElement) {
+    if (inputElement === size1Input) return size1Components.select;
+    if (inputElement === size2Input) return size2Components.select;
+    if (inputElement === maxSizeLeftInput) return maxSizeLeftComponents.select;
+    if (inputElement === maxSizeRightInput) return maxSizeRightComponents.select;
+    return null;
+}
+
+// Function to update Max Size datalist based on selected size
+function updateMaxSizeDatalist(sizeInput, maxSizeInput) {
+    const selectedSize = sizeInput.value;
+    const group = findSizeGroup(selectedSize);
+    
+    if (group) {
+        populateDatalist(size5Datalist, sizeGroups[group]);
+        maxSizeInput.setAttribute('list', 'size5List');
+    }
+}
+
+// Function to toggle Max Size visibility
+function toggleMaxSizeVisibility() {
+    const size1Group = findSizeGroup(size1Input.value);
+    const size2Group = findSizeGroup(size2Input.value);
+    
+    if (size1Group === "size5" && size2Group === "size5") {
+        maxSizeLeftGroup.style.display = "block";
+        maxSizeRightGroup.style.display = "block";
+        updateMaxSizeDatalist(size1Input, maxSizeLeftInput);
+        updateMaxSizeDatalist(size2Input, maxSizeRightInput);
+    } else {
+        maxSizeLeftGroup.style.display = "none";
+        maxSizeRightGroup.style.display = "none";
+        maxSizeLeftInput.value = "";
+        maxSizeRightInput.value = "";
+    }
+}
+
+// Event listeners for input validation
+size1Input.addEventListener('input', function() {
+    validateSizeInput(size1Input, getAllSizes());
+    toggleMaxSizeVisibility();
+});
+
+size2Input.addEventListener('input', function() {
+    validateSizeInput(size2Input, getAllSizes());
+    toggleMaxSizeVisibility();
+});
+
+maxSizeLeftInput.addEventListener('input', function() {
+    const group = findSizeGroup(size1Input.value);
+    if (group) {
+        validateSizeInput(maxSizeLeftInput, sizeGroups[group]);
+    }
+});
+
+maxSizeRightInput.addEventListener('input', function() {
+    const group = findSizeGroup(size2Input.value);
+    if (group) {
+        validateSizeInput(maxSizeRightInput, sizeGroups[group]);
+    }
+});
+
+// Initialize the main datalist with all sizes
+populateDatalist(allSizesList, getAllSizes());
+
+// Initialize select elements when DOM is loaded
+document.addEventListener('DOMContentLoaded', function() {
+    initializeSelectElements();
+});
+
+// Comparison function with the new special rule
+function checkSameGroup() {
+    const size1 = size1Input.value.trim();
+    const size2 = size2Input.value.trim();
+    const maxSizeLeftVal = maxSizeLeftInput.value.trim();
+    const maxSizeRightVal = maxSizeRightInput.value.trim();
+    const resultDiv = document.getElementById("result");
+
+    // Validate inputs before comparison
+    const allSizes = getAllSizes();
+    if (!size1 || !size2) {
+        resultDiv.innerHTML = "Result: <span style='color:orange'>请选择或输入尺码</span>";
+        return;
+    }
+
+    if (!allSizes.includes(size1) || !allSizes.includes(size2)) {
+        resultDiv.innerHTML = "Result: <span style='color:orange'>请选择有效的尺码</span>";
+        return;
+    }
+
+    // Find which group each size belongs to
+    const group1 = findSizeGroup(size1);
+    const group2 = findSizeGroup(size2);
+
+    // Check if the special rule applies
+    let isSame = true;
+    
+    if (group1 === "size5" && group2 === "size5") {
+        if (!maxSizeLeftVal || !maxSizeRightVal) {
+            resultDiv.innerHTML = "Result: <span style='color:orange'>请选择最大尺码</span>";
+            return;
+        }
+        
+        if (!sizeGroups.size5.includes(maxSizeLeftVal) || !sizeGroups.size5.includes(maxSizeRightVal)) {
+            resultDiv.innerHTML = "Result: <span style='color:orange'>请选择有效的最大尺码</span>";
+            return;
+        }
+        
+        const isLeftMaxLarge = size5Large.includes(maxSizeLeftVal);
+        const isRightMaxSmall = size5Small.includes(maxSizeRightVal);
+        
+        if (isLeftMaxLarge && isRightMaxSmall) {
+            isSame = false;
+        }
+    }
+
+    if (isSame) {
+        if (group1 && group2 && group1 === group2) {
+            resultDiv.innerHTML = "Result: <span style='color:green'>same</span>";
+        } else {
+            resultDiv.innerHTML = "Result: <span style='color:red'>not same</span>";
+        }
+    } else {
+        resultDiv.innerHTML = "Result: <span style='color:red'>not same</span> (special rule applied)";
+    }
+}
+
+// 尺码分组工具重置功能
+function resetSizeInputs() {
+    size1Input.value = '';
+    size2Input.value = '';
+    maxSizeLeftInput.value = '';
+    maxSizeRightInput.value = '';
+    document.getElementById("result").innerHTML = '';
+    maxSizeLeftGroup.style.display = "none";
+    maxSizeRightGroup.style.display = "none";
+    
+    // Reset select elements
+    if (size1Components) {
+        size1Components.select.value = '';
+        size1Components.select.style.display = 'block';
+        size1Components.customInput.style.display = 'none';
+        size1Components.customInput.value = '';
+    }
+    if (size2Components) {
+        size2Components.select.value = '';
+        size2Components.select.style.display = 'block';
+        size2Components.customInput.style.display = 'none';
+        size2Components.customInput.value = '';
+    }
+    if (maxSizeLeftComponents) {
+        maxSizeLeftComponents.select.value = '';
+        maxSizeLeftComponents.select.style.display = 'block';
+        maxSizeLeftComponents.customInput.style.display = 'none';
+        maxSizeLeftComponents.customInput.value = '';
+    }
+    if (maxSizeRightComponents) {
+        maxSizeRightComponents.select.value = '';
+        maxSizeRightComponents.select.style.display = 'block';
+        maxSizeRightComponents.customInput.style.display = 'none';
+        maxSizeRightComponents.customInput.value = '';
+    }
+    
+    // 重置输入框边框颜色
+    const elements = [size1Input, size2Input, maxSizeLeftInput, maxSizeRightInput];
+    elements.forEach(input => {
+        input.style.borderColor = '';
+        const select = getCorrespondingSelect(input);
+        if (select) select.style.borderColor = '';
+    });
+}
+
+        // ========== 面料重量工具代码 ==========
+        document.getElementById('compareWeightBtn').addEventListener('click', function() {
+            const leftWeight = parseFloat(document.getElementById('leftWeight').value);
+            const rightWeight = parseFloat(document.getElementById('rightWeight').value);
+            const resultDiv = document.getElementById('weightResult');
+            
+            if (isNaN(leftWeight) || isNaN(rightWeight) || leftWeight <= 0 || rightWeight <= 0) {
+                alert('Please enter a valid weight value (a number greater than 0)');
+                return;
+            }
+            
+            let canCompare = false;
+            
+            if (leftWeight <= 200) {
+                const threshold = leftWeight * 0.95;
+                canCompare = rightWeight >= threshold;
+            } else {
+                const threshold = leftWeight - 10;
+                canCompare = rightWeight >= threshold;
+            }
+            
+            resultDiv.className = canCompare ? 'result can-compare' : 'result cannot-compare';
+            resultDiv.innerHTML = `<h3>${canCompare ? '✓ Same' : '✗ Not Same'}</h3>`;
+            resultDiv.style.display = 'block';
+        });
+
+        // 面料重量工具重置功能
+        function resetWeightInputs() {
+            document.getElementById('leftWeight').value = '';
+            document.getElementById('rightWeight').value = '';
+            document.getElementById('weightResult').innerHTML = '';
+            document.getElementById('weightResult').style.display = 'none';
+        }
+
+        // ========== 文胸尺码工具代码 ==========
+        // Define size group data for regular bra sizes
+        const braSizeGroups = {
+            "Standard Letter Sizes": ["XS", "S", "M", "L", "XL", "XXL"],
+            "Standard Cup Sizes": ["70A", "70B", "70C", "70D", "70E", "70F", "70G", "75A", "75B", "75C", "75D", "75E", "75F", "75G", "80A", "80B", "80C", "80D", "80E", "80F", "85A", "85B", "85C", "85D", "90A", "90B", "90C", "90D"],
+            "Plus-Size Letter Sizes": ["0XL", "1XL", "2XL", "3XL", "4XL", "5XL", "6XL", "7XL", "8XL", "9XL"],
+            "Plus-Size Cup Sizes": ["80E", "80F", "80G", "80H", "80I", "85B", "85C", "85D", "85E", "85F", "85G", "85H", "85I", "90B", "90C", "90D", "90E", "90F", "90G", "90H", "90I", "95B", "95C", "95D", "95E", "95F", "95G", "95H", "95I", "100B", "100C", "100D", "100E", "100F", "100G", "100H", "100I", "105B", "105C", "105D", "105E", "105F", "105G", "105H", "105I", "110B", "110C", "110D", "110E", "110F", "110G", "110H", "110I", "115C", "115D", "115I", "120D"]
+        };
+
+        // Define overlapping sizes list for regular bra sizes
+        const braOverlappingSizes = ["80E", "80F", "85B", "85C", "85D", "90B", "90C", "90D"];
+
+        // Initialize dropdown for regular bra sizes
+        function initBraDropdown(dropdownId, listId, isMaxSize = false, relatedSizeInputId = null) {
+            const dropdown = document.getElementById(dropdownId);
+            const list = document.getElementById(listId);
+            
+            // Populate dropdown list
+            function populateList(filter = '') {
+                let html = '';
+                const filterUpper = filter.toUpperCase();
+                
+                for (const [groupName, sizes] of Object.entries(braSizeGroups)) {
+                    // For maximum size limit, only show related size groups
+                    if (isMaxSize && relatedSizeInputId) {
+                        const relatedSize = document.getElementById(relatedSizeInputId).value;
+                        const relatedGroup = getBraSizeGroup(relatedSize);
+                        
+                        // Only show maximum size limit when cup sizes are selected
+                        if (relatedGroup !== "Standard Cup Sizes" && relatedGroup !== "Plus-Size Cup Sizes") {
+                            list.innerHTML = '';
+                            return;
+                        }
+                        
+                        // Overlapping sizes can choose standard cup sizes or plus-size cup sizes
+                        if (isBraOverlappingSize(relatedSize)) {
+                            if (groupName !== "Standard Cup Sizes" && groupName !== "Plus-Size Cup Sizes") {
+                                continue;
+                            }
+                        } 
+                        // Other sizes can only choose from the same size group
+                        else if (groupName !== relatedGroup) {
+                            continue;
+                        }
+                    }
+                    
+                    let groupHasMatch = false;
+                    let groupHtml = '';
+                    
+                    sizes.forEach(size => {
+                        if (filter === '' || size.toUpperCase().indexOf(filterUpper) > -1) {
+                            groupHasMatch = true;
+                            groupHtml += `<div class="dropdown-item" data-value="${size}">${size}</div>`;
+                        }
+                    });
+                    
+                    if (groupHasMatch) {
+                        html += `<div class="dropdown-item dropdown-group">${groupName}</div>`;
+                        html += groupHtml;
+                    }
+                }
+                
+                list.innerHTML = html;
+            }
+            
+            populateList();
+            
+            // Show/hide dropdown list
+            dropdown.addEventListener('focus', () => {
+                // For maximum size limit, repopulate the list
+                if (isMaxSize) {
+                    populateList();
+                }
+                list.classList.add('show');
+            });
+            
+            dropdown.addEventListener('blur', () => {
+                setTimeout(() => {
+                    list.classList.remove('show');
+                }, 200);
+            });
+            
+            // Select item
+            list.addEventListener('mousedown', (e) => {
+                if (e.target.classList.contains('dropdown-item') && !e.target.classList.contains('dropdown-group')) {
+                    dropdown.value = e.target.getAttribute('data-value');
+                    list.classList.remove('show');
+                    
+                    // Check if maximum size limit needs to be shown
+                    if (!isMaxSize) {
+                        checkBraMaxSizeVisibility();
+                    }
+                }
+            });
+            
+            // Filter functionality
+            dropdown.addEventListener('input', () => {
+                populateList(dropdown.value);
+            });
+        }
+        
+        // Check if size is overlapping for regular bra sizes
+        function isBraOverlappingSize(size) {
+            return braOverlappingSizes.includes(size);
+        }
+        
+        // Check if maximum size limit needs to be shown for regular bra sizes
+        function checkBraMaxSizeVisibility() {
+            const leftSize = document.getElementById('leftSize').value;
+            const rightSize = document.getElementById('rightSize').value;
+            
+            const leftMaxSizeContainer = document.getElementById('leftMaxSizeContainer');
+            const rightMaxSizeContainer = document.getElementById('rightMaxSizeContainer');
+            
+            // Get size group
+            const leftGroup = getBraSizeGroup(leftSize);
+            const rightGroup = getBraSizeGroup(rightSize);
+            
+            // Only show maximum size limit for cup sizes
+            if (leftGroup === "Standard Cup Sizes" || leftGroup === "Plus-Size Cup Sizes") {
+                leftMaxSizeContainer.classList.remove('hidden');
+                // Reinitialize left maximum size limit dropdown
+                initBraDropdown('leftMaxSize', 'leftMaxSizeList', true, 'leftSize');
+            } else {
+                leftMaxSizeContainer.classList.add('hidden');
+                document.getElementById('leftMaxSize').value = '';
+            }
+            
+            if (rightGroup === "Standard Cup Sizes" || rightGroup === "Plus-Size Cup Sizes") {
+                rightMaxSizeContainer.classList.remove('hidden');
+                // Reinitialize right maximum size limit dropdown
+                initBraDropdown('rightMaxSize', 'rightMaxSizeList', true, 'rightSize');
+            } else {
+                rightMaxSizeContainer.classList.add('hidden');
+                document.getElementById('rightMaxSize').value = '';
+            }
+        }
+        
+        // Initialize all dropdowns for regular bra sizes
+        initBraDropdown('leftSize', 'leftSizeList');
+        initBraDropdown('leftMaxSize', 'leftMaxSizeList', true, 'leftSize');
+        initBraDropdown('rightSize', 'rightSizeList');
+        initBraDropdown('rightMaxSize', 'rightMaxSizeList', true, 'rightSize');
+        
+        // Get size group for regular bra sizes
+        function getBraSizeGroup(size) {
+            for (const [groupName, sizes] of Object.entries(braSizeGroups)) {
+                if (sizes.includes(size)) {
+                    return groupName;
+                }
+            }
+            return null;
+        }
+        
+        // Compare sizes for regular bra sizes
+        function compareBraSizes() {
+            const leftSize = document.getElementById('leftSize').value;
+            const leftMaxSize = document.getElementById('leftMaxSize').value;
+            const rightSize = document.getElementById('rightSize').value;
+            const rightMaxSize = document.getElementById('rightMaxSize').value;
+            
+            const resultDiv = document.getElementById('braResult');
+            
+            // Validate input
+            if (!leftSize || !rightSize) {
+                alert('Please select or enter both left and right sizes!');
+                return;
+            }
+            
+            // Check if sizes are valid
+            const leftGroup = getBraSizeGroup(leftSize);
+            const rightGroup = getBraSizeGroup(rightSize);
+            const leftMaxGroup = getBraSizeGroup(leftMaxSize);
+            const rightMaxGroup = getBraSizeGroup(rightMaxSize);
+            
+            if (!leftGroup || !rightGroup) {
+                alert('Invalid size entered. Please select from the dropdown list!');
+                return;
+            }
+            
+            // Check if maximum size limits are valid (if selected)
+            if (leftMaxSize && !leftMaxGroup) {
+                alert('Invalid left maximum size limit. Please select from the dropdown list!');
+                return;
+            }
+            
+            if (rightMaxSize && !rightMaxGroup) {
+                alert('Invalid right maximum size limit. Please select from the dropdown list!');
+                return;
+            }
+            
+            // Rule 3: Check if any maximum size limit is not selected
+            const leftSizeNeedsMax = leftGroup === "Standard Cup Sizes" || leftGroup === "Plus-Size Cup Sizes";
+            const rightSizeNeedsMax = rightGroup === "Standard Cup Sizes" || rightGroup === "Plus-Size Cup Sizes";
+            
+            if ((leftSizeNeedsMax && !leftMaxSize) || (rightSizeNeedsMax && !rightMaxSize)) {
+                resultDiv.innerHTML = "Result: Wrong";
+                resultDiv.className = "result-container result-wrong";
+                resultDiv.style.display = "block";
+                return;
+            }
+            
+            // New rule: When left maximum size is "plus-size cup size" and right maximum size is "plus-size cup size", result is "Same"
+            if (leftMaxGroup === "Plus-Size Cup Sizes" && rightMaxGroup === "Plus-Size Cup Sizes") {
+                resultDiv.innerHTML = "Result: Same";
+                resultDiv.className = "result-container result-same";
+                resultDiv.style.display = "block";
+                return;
+            }
+            
+            // New rule: When left size is "plus-size letter size" and right maximum size is "plus-size cup size", result is "Same"
+            if (leftGroup === "Plus-Size Letter Sizes" && rightMaxGroup === "Plus-Size Cup Sizes") {
+                resultDiv.innerHTML = "Result: Same";
+                resultDiv.className = "result-container result-same";
+                resultDiv.style.display = "block";
+                return;
+            }
+            
+            // New rule: When left size is "standard letter size", right size is "overlapping size", and right maximum size is "plus-size cup size", result is "Not Same"
+            if (leftGroup === "Standard Letter Sizes" && 
+                isBraOverlappingSize(rightSize) && 
+                rightMaxGroup === "Plus-Size Cup Sizes") {
+                resultDiv.innerHTML = "Result: Not Same";
+                resultDiv.className = "result-container result-not-same";
+                resultDiv.style.display = "block";
+                return;
+            }
+            
+            // New rule: When left maximum size is "plus-size cup size" and right size is "standard letter size" or "standard cup size", result is "Not Same"
+            if (leftMaxGroup === "Plus-Size Cup Sizes" && 
+                (rightGroup === "Standard Letter Sizes" || rightGroup === "Standard Cup Sizes")) {
+                resultDiv.innerHTML = "Result: Not Same";
+                resultDiv.className = "result-container result-not-same";
+                resultDiv.style.display = "block";
+                return;
+            }
+            
+            // Rule 3: Special rule check
+            if (leftMaxGroup === "Plus-Size Cup Sizes" && rightMaxGroup === "Standard Cup Sizes") {
+                resultDiv.innerHTML = "Result: Not Same";
+                resultDiv.className = "result-container result-not-same";
+                resultDiv.style.display = "block";
+                return;
+            }
+            
+            // Rule 2: Comparison logic
+            let isSame = false;
+            
+            // Standard letter sizes and standard cup sizes can be compared
+            if ((leftGroup === "Standard Letter Sizes" || leftGroup === "Standard Cup Sizes") && 
+                (rightGroup === "Standard Letter Sizes" || rightGroup === "Standard Cup Sizes")) {
+                isSame = true;
+            }
+            // Plus-size letter sizes and plus-size cup sizes can be compared
+            else if ((leftGroup === "Plus-Size Letter Sizes" || leftGroup === "Plus-Size Cup Sizes") && 
+                     (rightGroup === "Plus-Size Letter Sizes" || rightGroup === "Plus-Size Cup Sizes")) {
+                isSame = true;
+            }
+            // Overlapping sizes can be compared with both standard cup sizes and plus-size cup sizes
+            else if (isBraOverlappingSize(leftSize) && 
+                     (rightGroup === "Standard Cup Sizes" || rightGroup === "Plus-Size Cup Sizes")) {
+                isSame = true;
+            }
+            else if (isBraOverlappingSize(rightSize) && 
+                     (leftGroup === "Standard Cup Sizes" || leftGroup === "Plus-Size Cup Sizes")) {
+                isSame = true;
+            }
+            // Overlapping sizes can be compared with each other
+            else if (isBraOverlappingSize(leftSize) && isBraOverlappingSize(rightSize)) {
+                isSame = true;
+            }
+            
+            // Display result
+            if (isSame) {
+                resultDiv.innerHTML = "Result: Same";
+                resultDiv.className = "result-container result-same";
+            } else {
+                resultDiv.innerHTML = "Result: Not Same";
+                resultDiv.className = "result-container result-not-same";
+            }
+            
+            resultDiv.style.display = "block";
+        }
+        
+        // Bind compare button event for regular bra sizes
+        document.getElementById('compareBraBtn').addEventListener('click', compareBraSizes);
+        
+        // Initial check for maximum size limit visibility for regular bra sizes
+        checkBraMaxSizeVisibility();
+
+        // 文胸尺码工具重置功能
+        function resetBraInputs() {
+            document.getElementById('leftSize').value = '';
+            document.getElementById('rightSize').value = '';
+            document.getElementById('leftMaxSize').value = '';
+            document.getElementById('rightMaxSize').value = '';
+            document.getElementById('braResult').innerHTML = '';
+            document.getElementById('braResult').style.display = 'none';
+            
+            // 隐藏最大尺码容器
+            document.getElementById('leftMaxSizeContainer').classList.add('hidden');
+            document.getElementById('rightMaxSizeContainer').classList.add('hidden');
+        }
+
+        // ========== 亚洲文胸尺码工具代码 ==========
+        // Define size group data for Asian bra sizes
+        const asianBraSizeGroups = {
+            "Standard Letter Sizes": ["Asian XS", "Asian S", "Asian M", "Asian L", "Asian XL", "Asian XXL"],
+            "Standard Cup Sizes": ["Asian 65A","Asian 65B","Asian 65C","Asian 65D","Asian 65E","Asian 70A","Asian 70B","Asian 70C","Asian 70D","Asian 70E","Asian 75A","Asian 75B","Asian 75C","Asian 75D","Asian 75E","Asian 80A","Asian 80B","Asian 80C","Asian 80D","Asian 80E","Asian 85A","Asian 85B","Asian 85C","Asian 85D","Asian 85E","Asian 90C"],
+            "Plus-Size Letter Sizes": ["Asian 0XL", "Asian 1XL", "Asian 2XL", "Asian 3XL", "Asian 4XL", "Asian 5XL", "Asian 6XL", "Asian 7XL", "Asian 8XL", "Asian 9XL"],
+            "Plus-Size Cup Sizes": ["Asian 80E","Asian 80F","Asian 85D","Asian 85E","Asian 85F",
+                "Asian 85G",
+                "Asian 85H",
+                "Asian 90B",
+                "Asian 90C",
+                "Asian 90D",
+                "Asian 90E",
+                "Asian 90F",
+                "Asian 90G",
+                "Asian 90H",
+                "Asian 95B",
+                "Asian 95C",
+                "Asian 95D",
+                "Asian 95E",
+                "Asian 95F",
+                "Asian 95G",
+                "Asian 95H",
+                "Asian 100B",
+                "Asian 100C",
+                "Asian 100D",
+                "Asian 100E",
+                "Asian 100F",
+                "Asian 100G",
+                "Asian 100H",
+                "Asian 105B",
+                "Asian 105C",
+                "Asian 105D",
+                "Asian 105E",
+                "Asian 105F",
+                "Asian 105G",
+                "Asian 105H",
+                "Asian 110B",
+                "Asian 110C",
+                "Asian 110D",
+                "Asian 110E",
+                "Asian 110F",
+                "Asian 110G",
+                "Asian 110H"]
+        };
+
+        // Define overlapping sizes list for Asian bra sizes
+        const asianOverlappingSizes = ["Asian 80E", "Asian 85D", "Asian 85E", "Asian 90C"];
+
+        // Initialize dropdown for Asian bra sizes
+        function initAsianBraDropdown(dropdownId, listId, isMaxSize = false, relatedSizeInputId = null) {
+            const dropdown = document.getElementById(dropdownId);
+            const list = document.getElementById(listId);
+            
+            // Populate dropdown list
+            function populateList(filter = '') {
+                let html = '';
+                const filterUpper = filter.toUpperCase();
+                
+                for (const [groupName, sizes] of Object.entries(asianBraSizeGroups)) {
+                    // For maximum size limit, only show related size groups
+                    if (isMaxSize && relatedSizeInputId) {
+                        const relatedSize = document.getElementById(relatedSizeInputId).value;
+                        const relatedGroup = getAsianBraSizeGroup(relatedSize);
+                        
+                        // Only show maximum size limit when cup sizes are selected
+                        if (relatedGroup !== "Standard Cup Sizes" && relatedGroup !== "Plus-Size Cup Sizes") {
+                            list.innerHTML = '';
+                            return;
+                        }
+                        
+                        // Overlapping sizes can choose standard cup sizes or plus-size cup sizes
+                        if (isAsianBraOverlappingSize(relatedSize)) {
+                            if (groupName !== "Standard Cup Sizes" && groupName !== "Plus-Size Cup Sizes") {
+                                continue;
+                            }
+                        } 
+                        // Other sizes can only choose from the same size group
+                        else if (groupName !== relatedGroup) {
+                            continue;
+                        }
+                    }
+                    
+                    let groupHasMatch = false;
+                    let groupHtml = '';
+                    
+                    sizes.forEach(size => {
+                        if (filter === '' || size.toUpperCase().indexOf(filterUpper) > -1) {
+                            groupHasMatch = true;
+                            groupHtml += `<div class="dropdown-item" data-value="${size}">${size}</div>`;
+                        }
+                    });
+                    
+                    if (groupHasMatch) {
+                        html += `<div class="dropdown-item dropdown-group">${groupName}</div>`;
+                        html += groupHtml;
+                    }
+                }
+                
+                list.innerHTML = html;
+            }
+            
+            populateList();
+            
+            // Show/hide dropdown list
+            dropdown.addEventListener('focus', () => {
+                // For maximum size limit, repopulate the list
+                if (isMaxSize) {
+                    populateList();
+                }
+                list.classList.add('show');
+            });
+            
+            dropdown.addEventListener('blur', () => {
+                setTimeout(() => {
+                    list.classList.remove('show');
+                }, 200);
+            });
+            
+            // Select item
+            list.addEventListener('mousedown', (e) => {
+                if (e.target.classList.contains('dropdown-item') && !e.target.classList.contains('dropdown-group')) {
+                    dropdown.value = e.target.getAttribute('data-value');
+                    list.classList.remove('show');
+                    
+                    // Check if maximum size limit needs to be shown
+                    if (!isMaxSize) {
+                        checkAsianBraMaxSizeVisibility();
+                    }
+                }
+            });
+            
+            // Filter functionality
+            dropdown.addEventListener('input', () => {
+                populateList(dropdown.value);
+            });
+        }
+        
+        // Check if size is overlapping for Asian bra sizes
+        function isAsianBraOverlappingSize(size) {
+            return asianOverlappingSizes.includes(size);
+        }
+        
+        // Check if maximum size limit needs to be shown for Asian bra sizes
+        function checkAsianBraMaxSizeVisibility() {
+            const leftSize = document.getElementById('leftSizeAsian').value;
+            const rightSize = document.getElementById('rightSizeAsian').value;
+            
+            const leftMaxSizeContainer = document.getElementById('leftMaxSizeContainerAsian');
+            const rightMaxSizeContainer = document.getElementById('rightMaxSizeContainerAsian');
+            
+            // Get size group
+            const leftGroup = getAsianBraSizeGroup(leftSize);
+            const rightGroup = getAsianBraSizeGroup(rightSize);
+            
+            // Only show maximum size limit for cup sizes
+            if (leftGroup === "Standard Cup Sizes" || leftGroup === "Plus-Size Cup Sizes") {
+                leftMaxSizeContainer.classList.remove('hidden');
+                // Reinitialize left maximum size limit dropdown
+                initAsianBraDropdown('leftMaxSizeAsian', 'leftMaxSizeListAsian', true, 'leftSizeAsian');
+            } else {
+                leftMaxSizeContainer.classList.add('hidden');
+                document.getElementById('leftMaxSizeAsian').value = '';
+            }
+            
+            if (rightGroup === "Standard Cup Sizes" || rightGroup === "Plus-Size Cup Sizes") {
+                rightMaxSizeContainer.classList.remove('hidden');
+                // Reinitialize right maximum size limit dropdown
+                initAsianBraDropdown('rightMaxSizeAsian', 'rightMaxSizeListAsian', true, 'rightSizeAsian');
+            } else {
+                rightMaxSizeContainer.classList.add('hidden');
+                document.getElementById('rightMaxSizeAsian').value = '';
+            }
+        }
+        
+        // Initialize all dropdowns for Asian bra sizes
+        initAsianBraDropdown('leftSizeAsian', 'leftSizeListAsian');
+        initAsianBraDropdown('leftMaxSizeAsian', 'leftMaxSizeListAsian', true, 'leftSizeAsian');
+        initAsianBraDropdown('rightSizeAsian', 'rightSizeListAsian');
+        initAsianBraDropdown('rightMaxSizeAsian', 'rightMaxSizeListAsian', true, 'rightSizeAsian');
+        
+        // Get size group for Asian bra sizes
+        function getAsianBraSizeGroup(size) {
+            for (const [groupName, sizes] of Object.entries(asianBraSizeGroups)) {
+                if (sizes.includes(size)) {
+                    return groupName;
+                }
+            }
+            return null;
+        }
+        
+        // Compare sizes for Asian bra sizes
+        function compareAsianBraSizes() {
+            const leftSize = document.getElementById('leftSizeAsian').value;
+            const leftMaxSize = document.getElementById('leftMaxSizeAsian').value;
+            const rightSize = document.getElementById('rightSizeAsian').value;
+            const rightMaxSize = document.getElementById('rightMaxSizeAsian').value;
+            
+            const resultDiv = document.getElementById('braAsianResult');
+            
+            // Validate input
+            if (!leftSize || !rightSize) {
+                alert('Please select or enter both left and right sizes!');
+                return;
+            }
+            
+            // Check if sizes are valid
+            const leftGroup = getAsianBraSizeGroup(leftSize);
+            const rightGroup = getAsianBraSizeGroup(rightSize);
+            const leftMaxGroup = getAsianBraSizeGroup(leftMaxSize);
+            const rightMaxGroup = getAsianBraSizeGroup(rightMaxSize);
+            
+            if (!leftGroup || !rightGroup) {
+                alert('Invalid size entered. Please select from the dropdown list!');
+                return;
+            }
+            
+            // Check if maximum size limits are valid (if selected)
+            if (leftMaxSize && !leftMaxGroup) {
+                alert('Invalid left maximum size limit. Please select from the dropdown list!');
+                return;
+            }
+            
+            if (rightMaxSize && !rightMaxGroup) {
+                alert('Invalid right maximum size limit. Please select from the dropdown list!');
+                return;
+            }
+            
+            // Rule 3: Check if any maximum size limit is not selected
+            const leftSizeNeedsMax = leftGroup === "Standard Cup Sizes" || leftGroup === "Plus-Size Cup Sizes";
+            const rightSizeNeedsMax = rightGroup === "Standard Cup Sizes" || rightGroup === "Plus-Size Cup Sizes";
+            
+            if ((leftSizeNeedsMax && !leftMaxSize) || (rightSizeNeedsMax && !rightMaxSize)) {
+                resultDiv.innerHTML = "Result: Wrong";
+                resultDiv.className = "result-container result-wrong";
+                resultDiv.style.display = "block";
+                return;
+            }
+            
+            // New rule: When left maximum size is "plus-size cup size" and right maximum size is "plus-size cup size", result is "Same"
+            if (leftMaxGroup === "Plus-Size Cup Sizes" && rightMaxGroup === "Plus-Size Cup Sizes") {
+                resultDiv.innerHTML = "Result: Same";
+                resultDiv.className = "result-container result-same";
+                resultDiv.style.display = "block";
+                return;
+            }
+            
+            // New rule: When left size is "plus-size letter size" and right maximum size is "plus-size cup size", result is "Same"
+            if (leftGroup === "Plus-Size Letter Sizes" && rightMaxGroup === "Plus-Size Cup Sizes") {
+                resultDiv.innerHTML = "Result: Same";
+                resultDiv.className = "result-container result-same";
+                resultDiv.style.display = "block";
+                return;
+            }
+            
+            // New rule: When left size is "standard letter size", right size is "overlapping size", and right maximum size is "plus-size cup size", result is "Not Same"
+            if (leftGroup === "Standard Letter Sizes" && 
+                isAsianBraOverlappingSize(rightSize) && 
+                rightMaxGroup === "Plus-Size Cup Sizes") {
+                resultDiv.innerHTML = "Result: Not Same";
+                resultDiv.className = "result-container result-not-same";
+                resultDiv.style.display = "block";
+                return;
+            }
+            
+            // New rule: When left maximum size is "plus-size cup size" and right size is "standard letter size" or "standard cup size", result is "Not Same"
+            if (leftMaxGroup === "Plus-Size Cup Sizes" && 
+                (rightGroup === "Standard Letter Sizes" || rightGroup === "Standard Cup Sizes")) {
+                resultDiv.innerHTML = "Result: Not Same";
+                resultDiv.className = "result-container result-not-same";
+                resultDiv.style.display = "block";
+                return;
+            }
+            
+            // Rule 3: Special rule check
+            if (leftMaxGroup === "Plus-Size Cup Sizes" && rightMaxGroup === "Standard Cup Sizes") {
+                resultDiv.innerHTML = "Result: Not Same";
+                resultDiv.className = "result-container result-not-same";
+                resultDiv.style.display = "block";
+                return;
+            }
+            
+            // Rule 2: Comparison logic
+            let isSame = false;
+            
+            // Standard letter sizes and standard cup sizes can be compared
+            if ((leftGroup === "Standard Letter Sizes" || leftGroup === "Standard Cup Sizes") && 
+                (rightGroup === "Standard Letter Sizes" || rightGroup === "Standard Cup Sizes")) {
+                isSame = true;
+            }
+            // Plus-size letter sizes and plus-size cup sizes can be compared
+            else if ((leftGroup === "Plus-Size Letter Sizes" || leftGroup === "Plus-Size Cup Sizes") && 
+                     (rightGroup === "Plus-Size Letter Sizes" || rightGroup === "Plus-Size Cup Sizes")) {
+                isSame = true;
+            }
+            // Overlapping sizes can be compared with both standard cup sizes and plus-size cup sizes
+            else if (isAsianBraOverlappingSize(leftSize) && 
+                     (rightGroup === "Standard Cup Sizes" || rightGroup === "Plus-Size Cup Sizes")) {
+                isSame = true;
+            }
+            else if (isAsianBraOverlappingSize(rightSize) && 
+                     (leftGroup === "Standard Cup Sizes" || leftGroup === "Plus-Size Cup Sizes")) {
+                isSame = true;
+            }
+            // Overlapping sizes can be compared with each other
+            else if (isAsianBraOverlappingSize(leftSize) && isAsianBraOverlappingSize(rightSize)) {
+                isSame = true;
+            }
+            
+            // Display result
+            if (isSame) {
+                resultDiv.innerHTML = "Result: Same";
+                resultDiv.className = "result-container result-same";
+            } else {
+                resultDiv.innerHTML = "Result: Not Same";
+                resultDiv.className = "result-container result-not-same";
+            }
+            
+            resultDiv.style.display = "block";
+        }
+        
+        // Bind compare button event for Asian bra sizes
+        document.getElementById('compareBraAsianBtn').addEventListener('click', compareAsianBraSizes);
+        
+        // Initial check for maximum size limit visibility for Asian bra sizes
+        checkAsianBraMaxSizeVisibility();
+
+        // 亚洲文胸尺码工具重置功能
+        function resetAsianBraInputs() {
+            document.getElementById('leftSizeAsian').value = '';
+            document.getElementById('rightSizeAsian').value = '';
+            document.getElementById('leftMaxSizeAsian').value = '';
+            document.getElementById('rightMaxSizeAsian').value = '';
+            document.getElementById('braAsianResult').innerHTML = '';
+            document.getElementById('braAsianResult').style.display = 'none';
+            
+            // 隐藏最大尺码容器
+            document.getElementById('leftMaxSizeContainerAsian').classList.add('hidden');
+            document.getElementById('rightMaxSizeContainerAsian').classList.add('hidden');
+        }
+
+        // ========== 页面加载完成后初始化 ==========
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化所有工具
+            initBraDropdown('leftSize', 'leftSizeList');
+            initBraDropdown('leftMaxSize', 'leftMaxSizeList', true, 'leftSize');
+            initBraDropdown('rightSize', 'rightSizeList');
+            initBraDropdown('rightMaxSize', 'rightMaxSizeList', true, 'rightSize');
+            
+            initAsianBraDropdown('leftSizeAsian', 'leftSizeListAsian');
+            initAsianBraDropdown('leftMaxSizeAsian', 'leftMaxSizeListAsian', true, 'leftSizeAsian');
+            initAsianBraDropdown('rightSizeAsian', 'rightSizeListAsian');
+            initAsianBraDropdown('rightMaxSizeAsian', 'rightMaxSizeListAsian', true, 'rightSizeAsian');
+            
+            // 初始化尺码分组工具的数据列表
+            populateDatalist(allSizesList, getAllSizes());
+            
+            // 绑定重置按钮事件
+            document.getElementById('resetBtn').addEventListener('click', function() {
+                document.getElementById('productA').value = '';
+                document.getElementById('productB').value = '';
+                document.getElementById('productType').value = "general";
+                document.getElementById('resultText').textContent = "Please enter product material information and click the determination button";
+                document.getElementById('resultText').style.color = "#333";
+                document.getElementById('resultIcon').textContent = "📊";
+                document.getElementById('resultDetails').innerHTML = '';
+            });
+            
+            // 绑定面料重量比较按钮事件
+            document.getElementById('compareWeightBtn').addEventListener('click', function() {
+                const leftWeight = parseFloat(document.getElementById('leftWeight').value);
+                const rightWeight = parseFloat(document.getElementById('rightWeight').value);
+                const resultDiv = document.getElementById('weightResult');
+                
+                if (isNaN(leftWeight) || isNaN(rightWeight) || leftWeight <= 0 || rightWeight <= 0) {
+                    alert('Please enter a valid weight value (a number greater than 0)');
+                    return;
+                }
+                
+                let canCompare = false;
+                
+                if (leftWeight <= 200) {
+                    const threshold = leftWeight * 0.95;
+                    canCompare = rightWeight >= threshold;
+                } else {
+                    const threshold = leftWeight - 10;
+                    canCompare = rightWeight >= threshold;
+                }
+                
+                resultDiv.className = canCompare ? 'result can-compare' : 'result cannot-compare';
+                resultDiv.innerHTML = `<h3>${canCompare ? '✓ Same' : '✗ Not Same'}</h3>`;
+                resultDiv.style.display = 'block';
+            });
+        });
+    </script>
+</body>
+</html>
+
+
